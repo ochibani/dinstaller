@@ -31,7 +31,7 @@ class HostError(Exception):
 
 
 def pretty_name():
-    return _("Installing needed drivers for AshOS...")
+    return _("Installing needed drivers for Distro Installer...")
 
 
 def line_cb(line):

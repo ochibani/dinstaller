@@ -177,7 +177,7 @@ def get_kernel_params(uuid):
             btrfs_root_subvolume = libcalamares.globalstorage.value("btrfsRootSubvolume")
             if btrfs_root_subvolume:
                 #kernel_params.append("rootflags=subvol=" + btrfs_root_subvolume)
-                # for AshOS only
+                # for Distro Installer only
                 kernel_params.append("rootflags=subvol=@.snapshot_linux/rootfs/snapshot-deploy")
 
         # zfs needs to be told the location of the root dataset

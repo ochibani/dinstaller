@@ -8,7 +8,7 @@
 # Additional styling can be done using the stylesheet.qss
 # file, also in the branding directory.
 ---
-componentName:  ashos
+componentName:  distroinstaller
 
 
 ### WELCOME / OVERALL WORDING
@@ -121,12 +121,12 @@ navigation: widget
 # are visible as buttons there if the corresponding *show* keys
 # are set to "true" (they can also be overridden).
 strings:
-    productName:         AshOS
-    shortProductName:    AshOS
+    productName:         Distro Installer
+    shortProductName:    Distro Installer
     version:             2025-11-03
     shortVersion:        2025-11-03
-    versionedName:       AshOS
-    shortVersionedName:  AshOS
+    versionedName:       Distro Installer
+    shortVersionedName:  Distro Installer
     bootloaderEntryName: Arch
 
 # These images are loaded from the branding module directory.
