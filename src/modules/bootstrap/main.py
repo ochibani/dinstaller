@@ -47,6 +47,7 @@ def line_cb(line):
 
 
 def run_in_host(command, line_func):
+    output_lines = []
     try:
         proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 universal_newlines=True, bufsize=1)
@@ -56,10 +57,12 @@ def run_in_host(command, line_func):
                              .format(command[0], e))
     for line in proc.stdout:
         if line.strip():
+            output_lines.append(line.strip())
             line_func(line)
     proc.wait()
     if proc.returncode != 0:
-        raise BootstrapError("Failed to run: " + " ".join(command))
+        tail = "\n".join(output_lines[-15:])
+        raise BootstrapError("Failed to run: " + " ".join(command) + "\n" + tail)
 
 
 def bootstrap_arch(root_mount_point, packages):
@@ -71,9 +74,26 @@ def bootstrap_arch(root_mount_point, packages):
 
 def bootstrap_debian(root_mount_point, packages):
     """Bootstrap Debian using debootstrap"""
-    distro = libcalamares.globalstorage.value("DISTRO")
-    codename = "bookworm"
-    debootstrap_command = ["debootstrap", "--include=" + ",".join(packages),
+    # Use the running live system's release so that the bootstrapped chroot
+    # matches the apt sources copied by the initialize-package-manager step.
+    # Never fall back to a hard-coded codename: bootstrapping a release that
+    # doesn't match the apt sources would break the install later.
+    codename = None
+    try:
+        with open("/etc/os-release") as f:
+            for line in f:
+                if line.startswith("VERSION_CODENAME="):
+                    codename = line.split("=", 1)[1].strip()
+                    break
+    except OSError:
+        pass
+    if not codename:
+        raise BootstrapError(
+            "Cannot determine Debian release codename: missing VERSION_CODENAME in "
+            "/etc/os-release on the live system")
+    debootstrap_command = ["debootstrap",
+                           "--components=main,contrib,non-free-firmware,non-free",
+                           "--include=" + ",".join(packages),
                            codename, root_mount_point, "http://deb.debian.org/debian"]
     run_in_host(debootstrap_command, line_cb)
 
@@ -134,6 +154,22 @@ def run():
         elif curr_filesystem == "bcachefs":
             libcalamares.utils.debug("Root on BCACHEFS")
             base_packages += ["bcachefs-tools"]
+
+    # Debian: install the GRUB flavour matching the live system's firmware.
+    # GRUB for BIOS (i386-pc) is provided by grub-pc, GRUB for UEFI by
+    # grub-efi-amd64. Keeping only the matching package avoids installing a
+    # bootloader that grub-install cannot use for the target firmware.
+    if distro == "debian":
+        if "grub-efi-amd64" in base_packages:
+            base_packages.remove("grub-efi-amd64")
+        fw_type = libcalamares.globalstorage.value("firmwareType")
+        if not fw_type:
+            fw_type = "efi" if os.path.isdir("/sys/firmware/efi") else "bios"
+        if fw_type == "efi":
+            base_packages += ["grub-efi-amd64", "efibootmgr"]
+        else:
+            libcalamares.utils.debug("BIOS firmware, installing grub-pc")
+            base_packages += ["grub-pc"]
 
     # Run the appropriate bootstrap
     try:

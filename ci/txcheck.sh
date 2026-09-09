@@ -29,7 +29,7 @@
 ### END USAGE
 
 # The files that are translated; should match the contents of .tx/config
-TX_FILE_LIST="lang/calamares_en.ts lang/python.pot calamares.desktop"
+TX_FILE_LIST="lang/calamares_en.ts lang/python.pot distro-installer.desktop"
 
 ### COMMAND ARGUMENTS
 #

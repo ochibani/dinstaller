@@ -34,7 +34,7 @@
 #
 test -f "CMakeLists.txt" || { echo "! Not at Calamares top-level" ; exit 1 ; }
 test -f ".tx/config" || { echo "! Not at Calamares top-level" ; exit 1 ; }
-test -f "calamares.desktop" || { echo "! Not at Calamares top-level" ; exit 1 ; }
+test -f "distro-installer.desktop" || { echo "! Not at Calamares top-level" ; exit 1 ; }
 
 
 ### FIND EXECUTABLES
@@ -65,14 +65,14 @@ transifex-client pull --force --all || exit 1
 #
 drop_language() {
 	rm -rf lang/python/"$1" lang/calamares_"$1".ts
-	grep -v "\\[$1]" calamares.desktop > calamares.desktop.new
-	mv calamares.desktop.new calamares.desktop
+	grep -v "\\[$1]" distro-installer.desktop > distro-installer.desktop.new
+	mv distro-installer.desktop.new distro-installer.desktop
 }
 
 # Also fix the .desktop file, which has some fields removed by Transifex.
 #
-{ cat calamares.desktop.in ; grep "\\[[a-zA-Z_@]*]=" calamares.desktop ; } > calamares.desktop.new
-mv calamares.desktop.new calamares.desktop
+{ cat distro-installer.desktop.in ; grep "\\[[a-zA-Z_@]*]=" distro-installer.desktop ; } > distro-installer.desktop.new
+mv distro-installer.desktop.new distro-installer.desktop
 
 # And fixup the XML files like in txpush.sh
 if test -n "$XMLLINT" ; then
@@ -103,14 +103,14 @@ awk '
 	/^# Translations/ {skip=1;}
 	{if (!skip || (length($0)>1 && $0 != "# Translations")) {
 		skip=0; print $0;
-	}}' < calamares.desktop > calamares.desktop.new
-mv calamares.desktop.new calamares.desktop
+	}}' < distro-installer.desktop > distro-installer.desktop.new
+mv distro-installer.desktop.new distro-installer.desktop
 # Now group translated key-names (Name, Icon, Description, ..) by sorted
 # language key rather than random-ish language-key order (which shuffles
 # entries around).
 #
 # First, the non-translated lines
-grep -v '\[.*\]=' calamares.desktop  > calamares.desktop.new
+grep -v '\[.*\]=' distro-installer.desktop  > distro-installer.desktop.new
 # The translated lines:
 # - replace (the first) [] by | so we have a consistent field separator
 # - sort based on field 2, then 1 (language code, then reversed key-name)
@@ -118,9 +118,9 @@ grep -v '\[.*\]=' calamares.desktop  > calamares.desktop.new
 # Effectively this puts the fields in this order: Name, Icon, Generic Name,
 # Comment -- within each language key. This keeps churn down since the
 # language codes and key-names are constant.
-grep '\[.*\]=' calamares.desktop | sed -e 's/\[/|/' -e 's/\]/|/' | sort -t '|' -k 2,2 -k 1,1r | sed -e 's/|/\[/' | sed -e 's/|/\]/' >> calamares.desktop.new
-mv calamares.desktop.new calamares.desktop
-git add --verbose calamares.desktop
+grep '\[.*\]=' distro-installer.desktop | sed -e 's/\[/|/' -e 's/\]/|/' | sort -t '|' -k 2,2 -k 1,1r | sed -e 's/|/\[/' | sed -e 's/|/\]/' >> distro-installer.desktop.new
+mv distro-installer.desktop.new distro-installer.desktop
+git add --verbose distro-installer.desktop
 git commit "$AUTHOR" --message="i18n: [desktop] $BOILERPLATE" | true
 
 # Transifex updates the PO-Created timestamp also when nothing interesting

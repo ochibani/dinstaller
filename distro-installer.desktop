@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Install System
+Name=Distro Installer
 GenericName=System Installer
-Keywords=calamares;system;installer;
-TryExec=calamares
-Exec=sh -c "pkexec calamares"
-Comment=Calamares — System Installer
+Keywords=calamares;system;installer;distro;distroinstaller;
+TryExec=dinstaller
+Exec=sh -c "pkexec dinstaller"
+Comment=Distro Installer — System Installer
 Icon=calamares
 Terminal=false
 StartupNotify=true

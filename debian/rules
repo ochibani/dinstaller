@@ -1,0 +1,50 @@
+#!/usr/bin/make -f
+# -*- makefile -*-
+
+export DH_VERBOSE = 1
+
+# Mirror the SKIP_MODULES list from the PKGBUILD
+CMAKE_SKIP = dracut dracutlukscfg dummycpp dummyprocess dummypython dummypythonqt interactiveterminal services-openrc
+
+BUILDDIR = obj-x86_64-linux-gnu
+DESTDIR = $(CURDIR)/debian/distro-installer
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	rm -rf $(BUILDDIR)
+
+override_dh_auto_configure:
+	mkdir -p $(BUILDDIR)
+	cd $(BUILDDIR) && cmake -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DWITH_QT6=ON \
+		-DINSTALL_CONFIG=ON \
+		-DSKIP_MODULES="$(CMAKE_SKIP)" \
+		-DBUILD_TESTING=OFF \
+		-Wno-dev ..
+
+override_dh_auto_build:
+	cd $(BUILDDIR) && ninja
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	cd $(BUILDDIR) && DESTDIR=$(DESTDIR) ninja install
+
+override_dh_install:
+	dh_install
+
+	# Copy the distribution-specific configuration, mirroring the PKGBUILD package()
+	install -dm755	$(DESTDIR)/usr/share/calamares
+	install -dm755	$(DESTDIR)/etc/calamares/modules
+	install -dm755	$(DESTDIR)/etc/calamares/scripts
+	install -dm755	$(DESTDIR)/etc/calamares/images
+
+	cp $(CURDIR)/settings.conf		$(DESTDIR)/usr/share/calamares/settings.conf
+	cp $(CURDIR)/src/modules/*/*.conf	$(DESTDIR)/etc/calamares/modules/
+	cp -rf $(CURDIR)/src/scripts/.		$(DESTDIR)/etc/calamares/scripts/
+	cp -rf $(CURDIR)/src/images/.		$(DESTDIR)/etc/calamares/images/

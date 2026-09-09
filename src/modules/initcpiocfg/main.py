@@ -269,6 +269,12 @@ def run():
 
     :return:
     """
+    # mkinitcpio is Arch-specific; other distributions generate their
+    # initramfs through their own tools (e.g. initramfs-tools on Debian).
+    if libcalamares.globalstorage.value("DISTRO") != "arch":
+        libcalamares.utils.debug("initcpiocfg is Arch-specific, skipping")
+        return None
+
     partitions = libcalamares.globalstorage.value("partitions")
     root_mount_point = libcalamares.globalstorage.value("rootMountPoint")
 

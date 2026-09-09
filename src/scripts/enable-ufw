@@ -1,22 +1,45 @@
 #!/bin/bash
-# Enable UFW firewall if installed
-# Reads DISTRO from environment to determine distro-specific package queries
+# Enable the UFW firewall if it is installed in the target (distro-agnostic)
+# Detects the target distribution and enables UFW with a sane default policy.
+set -e
 
-DISTRO="${DISTRO:-arch}"
+# Determine the distribution: honor an override, otherwise read the
+# running (target) system.
+DISTRO="${DISTRO:-}"
+if [ -z "$DISTRO" ] && [ -r /etc/os-release ]; then
+    . /etc/os-release
+    DISTRO="${ID:-}"
+fi
 
-# Check if ufw is installed
+# Map to package-manager tooling; use ID_LIKE as a fallback.
+PM_PREFIX=""
+case "$DISTRO" in
+    debian|ubuntu) PM_PREFIX=debian ;;
+    arch|manjaro|endeavouros) PM_PREFIX=arch ;;
+    fedora) PM_PREFIX=fedora ;;
+    *)
+        case "${ID_LIKE:-}" in
+            *debian*) PM_PREFIX=debian ;;
+            *arch*) PM_PREFIX=arch ;;
+            *fedora*|*rhel*|*centos*) PM_PREFIX=fedora ;;
+        esac
+        ;;
+esac
+
 is_installed() {
-  local package="$1"
-  case "$DISTRO" in
-    arch)   pacman -Qs "$package" > /dev/null 2>&1 ;;
-    debian) dpkg -l "$package" 2>/dev/null | grep -q "^ii" ;;
-    fedora) rpm -q "$package" > /dev/null 2>&1 ;;
-    *)      return 1 ;;
-  esac
+    local package="$1"
+    case "$PM_PREFIX" in
+        debian) dpkg -l "$package" 2>/dev/null | grep -q '^ii' ;;
+        arch)   pacman -Qs "$package" > /dev/null 2>&1 ;;
+        fedora) rpm -q "$package" > /dev/null 2>&1 ;;
+        *)      return 1 ;;
+    esac
 }
 
 if is_installed ufw; then
-  ufw default deny incoming
-  ufw default allow outgoing
-  ufw enable
+    ufw default deny incoming
+    ufw default allow outgoing
+    ufw enable
 fi
+
+exit 0

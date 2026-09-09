@@ -178,7 +178,7 @@ style:
    SidebarBackground:        "#292F34"
    SidebarText:              "#FFFFFF"
    SidebarTextCurrent:       "#292F34"
-   SidebarBackgroundCurrent: ""
+   SidebarBackgroundCurrent: "#FFAB03"
 ### SLIDESHOW
 #
 # The slideshow is displayed during execution steps (e.g. when the

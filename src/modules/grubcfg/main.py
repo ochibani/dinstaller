@@ -307,11 +307,14 @@ def run():
     fw_type = libcalamares.globalstorage.value("firmwareType")
     partitions = libcalamares.globalstorage.value("partitions")
     root_mount_point = libcalamares.globalstorage.value("rootMountPoint")
-    branding = libcalamares.globalstorage.value("branding")
-    if branding is None:
-        distributor = None
+    _DISTRO_NAMES = {"debian": "Debian", "fedora": "Fedora", "arch": "Arch"}
+
+    distributor = libcalamares.globalstorage.value("DISTRO")
+    if distributor:
+        distributor = _DISTRO_NAMES.get(distributor, distributor)
     else:
-        distributor = branding["bootloaderEntryName"]
+        branding = libcalamares.globalstorage.value("branding")
+        distributor = branding["bootloaderEntryName"] if branding else None
 
     if libcalamares.globalstorage.value("bootLoader") is None and fw_type != "efi":
         return None

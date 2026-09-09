@@ -1,0 +1,47 @@
+Source: distro-installer
+Section: utils
+Priority: optional
+Maintainer: Distro Installer Contributors <noreply@github.com>
+Standards-Version: 4.6.2
+Build-Depends:
+ cmake,
+ debhelper-compat (= 13),
+ extra-cmake-modules,
+ gettext,
+ ninja-build,
+ pkg-config,
+ python3-dev,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-svg-dev,
+ qt6-tools-dev-tools,
+ libkf6coreaddons-dev,
+ libkf6config-dev,
+ libkf6crash-dev,
+ libkf6dbusaddons-dev,
+ libkf6i18n-dev,
+ libkf6service-dev,
+ libkf6widgetsaddons-dev,
+ libkpmcore-dev,
+ libpolkit-qt6-1-dev,
+ libpwquality-dev,
+ libyaml-cpp-dev
+Homepage: https://github.com/ochibani/distro-installer
+Vcs-Git: https://github.com/ochibani/distro-installer.git
+
+Package: distro-installer
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ python3,
+ sed,
+ gawk,
+ util-linux,
+ os-prober,
+ debootstrap
+Description: Distribution-independent installer framework
+ Distro Installer is a distribution-independent installer framework
+ built on top of Calamares. It provides a GUI installer that
+ bootstraps and configures Arch, Debian, or Fedora systems based on
+ the selected distribution.

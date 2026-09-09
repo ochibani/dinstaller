@@ -906,12 +906,21 @@ def prepare_bootloader(fw_type):
                                  "is not supported.".format(efi_boot_loader, fw_type))
 
 
+def apply_distro_overrides():
+    distro = libcalamares.globalstorage.value("DISTRO")
+    overrides = libcalamares.job.configuration.get("distro", {}).get(distro, {})
+    for k, v in overrides.items():
+        libcalamares.job.configuration[k] = v
+
+
 def run():
     """
     Starts procedure and passes 'fw_type' to other routine.
 
     :return:
     """
+
+    apply_distro_overrides()
 
     fw_type = libcalamares.globalstorage.value("firmwareType")
 

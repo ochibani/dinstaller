@@ -40,7 +40,7 @@
 #
 test -f "CMakeLists.txt" || { echo "! Not at Calamares top-level" ; exit 1 ; }
 test -f ".tx/config" || { echo "! Not at Calamares top-level" ; exit 1 ; }
-test -f "calamares.desktop" || { echo "! Not at Calamares top-level" ; exit 1 ; }
+test -f "distro-installer.desktop" || { echo "! Not at Calamares top-level" ; exit 1 ; }
 
 if test "x$1" = "x--no-tx" ; then
 	# tx is the transifex command -- eat its arguments and do nothing
