@@ -184,6 +184,9 @@ QString
 FillGlobalStorageJob::prettyDescription() const
 {
     QStringList lines;
+    const QString distro
+        = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
+    const QString distroName = distro.isEmpty() ? Calamares::Branding::instance()->shortProductName() : distro;
 
     const auto partitionList = createPartitionList();
     for ( const QVariant& partitionItem : partitionList )
@@ -208,14 +211,14 @@ FillGlobalStorageJob::prettyDescription() const
                         lines.append( tr( "Install %1 on <strong>new</strong> %2 system partition "
                                           "with features <em>%3</em>",
                                           "@info" )
-                                          .arg( Calamares::Branding::instance()->shortProductName() )
+                                          .arg( distroName )
                                           .arg( fsType )
                                           .arg( features ) );
                     }
                     else
                     {
                         lines.append( tr( "Install %1 on <strong>new</strong> %2 system partition", "@info" )
-                                          .arg( Calamares::Branding::instance()->shortProductName() )
+                                          .arg( distroName )
                                           .arg( fsType ) );
                     }
                 }
@@ -251,7 +254,7 @@ FillGlobalStorageJob::prettyDescription() const
                                           " with features <em>%4</em>",
                                           "@info" )
                                           .arg( path )
-                                          .arg( Calamares::Branding::instance()->shortProductName() )
+                                          .arg( distroName )
                                           .arg( fsType )
                                           .arg( features ) );
                     }
@@ -259,7 +262,7 @@ FillGlobalStorageJob::prettyDescription() const
                     {
                         lines.append( tr( "Install %2 on %3 system partition <strong>%1</strong>", "@info" )
                                           .arg( path )
-                                          .arg( Calamares::Branding::instance()->shortProductName() )
+                                          .arg( distroName )
                                           .arg( fsType ) );
                     }
                 }

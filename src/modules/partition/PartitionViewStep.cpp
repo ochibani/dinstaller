@@ -180,22 +180,22 @@ distroDisplayName()
 static QString
 modeDescription( Config::InstallChoice choice )
 {
-    const auto* branding = Calamares::Branding::instance();
+    const QString distroName = distroDisplayName();
 
     switch ( choice )
     {
     case Config::InstallChoice::Alongside:
         return QCoreApplication::translate(
                    "PartitionViewStep", "Install %1 <strong>alongside</strong> another operating system", "@label" )
-            .arg( branding->shortVersionedName() );
+            .arg( distroName );
     case Config::InstallChoice::Erase:
         return QCoreApplication::translate(
                    "PartitionViewStep", "<strong>Erase</strong> disk and install %1", "@label" )
-            .arg( branding->shortVersionedName() );
+            .arg( distroName );
     case Config::InstallChoice::Replace:
         return QCoreApplication::translate(
                    "PartitionViewStep", "<strong>Replace</strong> a partition with %1", "@label" )
-            .arg( branding->shortVersionedName() );
+            .arg( distroName );
     case Config::InstallChoice::NoChoice:
     case Config::InstallChoice::Manual:
         return QCoreApplication::translate( "PartitionViewStep", "<strong>Manual</strong> partitioning", "@label" );
@@ -213,7 +213,7 @@ modeDescription( Config::InstallChoice choice )
 static QString
 diskDescription( int listLength, const PartitionCoreModule::SummaryInfo& info, Config::InstallChoice choice )
 {
-    const auto* branding = Calamares::Branding::instance();
+    const QString distroName = distroDisplayName();
 
     if ( listLength == 1 )  // this is the only disk preview
     {
@@ -225,14 +225,14 @@ diskDescription( int listLength, const PartitionCoreModule::SummaryInfo& info, C
                        "Install %1 <strong>alongside</strong> another operating system on disk "
                        "<strong>%2</strong> (%3)",
                        "@info" )
-                .arg( branding->shortVersionedName() )
+                .arg( distroName )
                 .arg( info.deviceNode )
                 .arg( info.deviceName );
         case Config::Erase:
             return QCoreApplication::translate( "PartitionViewStep",
                                                 "<strong>Erase</strong> disk <strong>%2</strong> (%3) and install %1",
                                                 "@info" )
-                .arg( branding->shortVersionedName() )
+                .arg( distroName )
                 .arg( info.deviceNode )
                 .arg( info.deviceName );
         case Config::Replace:
@@ -240,7 +240,7 @@ diskDescription( int listLength, const PartitionCoreModule::SummaryInfo& info, C
                        "PartitionViewStep",
                        "<strong>Replace</strong> a partition on disk <strong>%2</strong> (%3) with %1",
                        "@info" )
-                .arg( branding->shortVersionedName() )
+                .arg( distroName )
                 .arg( info.deviceNode )
                 .arg( info.deviceName );
         case Config::NoChoice:
@@ -717,8 +717,6 @@ PartitionViewStep::onLeave()
         return;
     }
 
-    const auto* branding = Calamares::Branding::instance();
-
     const QString startList = QStringLiteral( "<br/><br/><ul>" );
     const QString endList = QStringLiteral( "</ul><br/><br/>" );
 
@@ -746,14 +744,14 @@ PartitionViewStep::onLeave()
                                                         "<br/><br/>"
                                                         "To configure an EFI system partition, go back and "
                                                         "select or create a suitable filesystem." )
-                                                        .arg( branding->shortProductName() );
+                                                        .arg( distroDisplayName() );
             const QString genericRecommendationMessage
                 = tr( "An EFI system partition is necessary to start %1."
                       "<br/><br/>"
                       "The EFI system partition does not meet recommendations. It is "
                       "recommended to go back and "
                       "select or create a suitable filesystem." )
-                      .arg( branding->shortProductName() );
+                      .arg( distroDisplayName() );
 
             const QString wrongMountPointMessage
                 = tr( "The filesystem must be mounted on <strong>%1</strong>." ).arg( espMountPoint );
@@ -839,7 +837,7 @@ PartitionViewStep::onLeave()
                                           "<strong>%2</strong> flag enabled.<br/><br/>"
                                           "An unformatted 8 MB partition is necessary "
                                           "to start %1 on a BIOS system with GPT." )
-                                          .arg( branding->shortProductName(), biosFlagName );
+                                          .arg( distroDisplayName(), biosFlagName );
 
                 QMessageBox mb(
                     QMessageBox::Information, message, description, QMessageBox::Ok, m_manualPartitionPage );

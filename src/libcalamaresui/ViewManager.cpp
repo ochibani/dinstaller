@@ -336,22 +336,25 @@ ViewManager::next()
             QString title = settings->isSetupMode() ? tr( "Continue with Setup?", "@title" )
                                                     : tr( "Continue with Installation?", "@title" );
             const auto* const branding = Calamares::Branding::instance();
+            const QString distro
+                = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
             QString question;
             if ( settings->isSetupMode() )
             {
                 question = tr( "The %1 setup program is about to make changes to your "
                                "disk in order to set up %2.<br/><strong>You will not be able "
                                "to undo these changes.</strong>",
-                               "%1 is short product name, %2 is short product name with version" )
-                    .arg( branding->shortProductName(), branding->shortVersionedName() );
+                               "%1 is short product name, %2 is the selected distribution" )
+                    .arg( branding->shortProductName(),
+                          distro.isEmpty() ? branding->shortVersionedName() : distro );
             }
             else
             {
                 question = tr( "Installing <b>%1</b> is about to make changes to your "
                                "disk.<br/><strong>You will not be able "
                                "to undo these changes.</strong>",
-                               "%1 is short product name" )
-                    .arg( branding->shortProductName() );
+                               "%1 is the selected distribution" )
+                    .arg( distro.isEmpty() ? branding->shortProductName() : distro );
             }
             QString confirm
                 = settings->isSetupMode() ? tr( "&Set Up Now", "@button" ) : tr( "&Install Now", "@button" );

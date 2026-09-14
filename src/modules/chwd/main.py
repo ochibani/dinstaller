@@ -31,7 +31,10 @@ class HostError(Exception):
 
 
 def pretty_name():
-    return _("Installing needed drivers for Distro Installer...")
+    distro = libcalamares.globalstorage.value("DISTRO_PRETTY")
+    if not distro:
+        distro = libcalamares.globalstorage.value("DISTRO")
+    return _("Installing needed drivers for {}...").format(distro or "Distro Installer")
 
 
 def line_cb(line):

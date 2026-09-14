@@ -16,7 +16,7 @@
 
 Name:       distro-installer
 Version:    1.0
-Release:    8%{?dist}
+Release:    1%{?dist}
 Summary:    Distribution-independent installer framework
 
 License:    GPL-3.0-or-later
@@ -101,48 +101,3 @@ cp -rf src/images/. %{buildroot}%{_sysconfdir}/calamares/images/
 %{_datadir}/locale/*/LC_MESSAGES/calamares-python.mo
 %{_mandir}/man8/calamares.8.gz
 %config(noreplace) %{_sysconfdir}/calamares/*
-
-%changelog
-* Sat Sep 12 2026 Distro Installer Contributors <noreply@github.com> - 1.0-8
-- Bootstrap (fedora): install grub2-pc when the target firmware is BIOS, so
-  grub2-install --target=i386-pc finds /usr/lib/grub/i386-pc/modinfo.sh.
-  The base package list only covered UEFI (grub2-efi-*, shim-x64), so BIOS
-  installs failed in the bootloader job with "modinfo.sh doesn't exist".
-
-* Thu Sep 10 2026 Distro Installer Contributors <noreply@github.com> - 1.0-7
-- Shellprocess (initramfs): raise the default 30-second command timeout to 600
-  seconds for the "regenerate initramfs (distro-specific)" job. dracut
-  --force --regenerate-all takes a couple of minutes on slow disks, so the
-  job was being killed at 30000 ms and aborting the install with "External
-  command failed to finish".
-
-* Thu Sep 10 2026 Distro Installer Contributors <noreply@github.com> - 1.0-6
-- Packages (fedora): collapse the duplicate dnf/dnf5 backends into a single
-  dnf backend. Both were identical (plain "dnf" command) after 1.0-5, so the
-  redundant PMDnf5 class, its legacy/modern docstrings, and the dnf5 option in
-  the packages schema and conf are removed.
-
-* Thu Sep 10 2026 Distro Installer Contributors <noreply@github.com> - 1.0-5
-- Packages (fedora): use plain "dnf" in both the dnf and dnf5 backends
-  instead of versioned names. Fedora 44 ships no dnf-3; /usr/bin/dnf is a
-  symlink to dnf5, so the packages job was failing with "chroot: failed to
-  run command 'dnf-3': No such file or directory" right after a successful
-  bootstrap.
-
-* Thu Sep 10 2026 Distro Installer Contributors <noreply@github.com> - 1.0-4
-- Bootstrap (fedora): replace locale-def (not available in Fedora) with
-  glibc-all-langpacks so the bootstrap no longer fails with "No match for
-  argument" once repository metadata loads.
-
-* Thu Sep 10 2026 Distro Installer Contributors <noreply@github.com> - 1.0-3
-- Bootstrap: read VERSION_ID from the live /etc/os-release and pass --releasever
-  to dnf so $releasever in the copied repository files resolves instead of
-  producing 404s ("Failed to bootstrap").
-- Fix QString::arg "1 argument(s) missing" warning in the pre-install
-  confirmation dialog by always formatting the message from %1.
-
-* Tue Sep 08 2026 Distro Installer Contributors <noreply@github.com> - 1.0-2
-- Drop debootstrap from Requires (installer bootstraps it itself)
-
-* Sun Sep 06 2026 Distro Installer Contributors <noreply@github.com> - 1.0-1
-- Initial Fedora packaging mirroring the PKGBUILD build.

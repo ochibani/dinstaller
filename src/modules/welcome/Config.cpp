@@ -55,25 +55,25 @@ Config::retranslate()
         if ( !r->satisfiedMandatory() )
         {
             message = setup ? tr( "This computer does not satisfy the minimum "
-                                  "requirements for setting up %1.<br/>"
+                                  "requirements for setting up a Linux distribution.<br/>"
                                   "Setup cannot continue." )
                             : tr( "This computer does not satisfy the minimum "
-                                  "requirements for installing %1.<br/>"
+                                  "requirements for installing a Linux distribution.<br/>"
                                   "Installation cannot continue." );
         }
         else
         {
             message = setup ? tr( "This computer does not satisfy some of the "
-                                  "recommended requirements for setting up %1.<br/>"
+                                  "recommended requirements for setting up a Linux distribution.<br/>"
                                   "Setup can continue, but some features "
                                   "might be disabled." )
                             : tr( "This computer does not satisfy some of the "
-                                  "recommended requirements for installing %1.<br/>"
+                                  "recommended requirements for installing a Linux distribution.<br/>"
                                   "Installation can continue, but some features "
                                   "might be disabled." );
         }
 
-        m_warningMessage = message.arg( branding ? branding->shortVersionedName() : QString() );
+        m_warningMessage = message;
     }
     else
     {

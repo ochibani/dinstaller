@@ -15,6 +15,8 @@
 #include "ui_FinishedPage.h"
 
 #include "Branding.h"
+#include "GlobalStorage.h"
+#include "JobQueue.h"
 #include "Settings.h"
 #include "compat/CheckBox.h"
 #include "utils/Retranslator.h"
@@ -68,6 +70,8 @@ FinishedPage::retranslate()
 {
 
     const auto* branding = Calamares::Branding::instance();
+    const QString distroName
+        = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
 
     ui->retranslateUi( this );
     if ( !m_failure.has_value() )
@@ -93,7 +97,8 @@ FinishedPage::retranslate()
                                        "You may now restart into your new system, or continue "
                                        "using the %2 Live environment.",
                                        "@info" )
-                                       .arg( branding->versionedName(), branding->productName() ) );
+                                       .arg( distroName.isEmpty() ? branding->versionedName() : distroName,
+                                             branding->productName() ) );
             ui->restartCheckBox->setToolTip( tr( "<html><head/><body>"
                                                  "<p>When this box is checked, your system will "
                                                  "restart immediately when you click on "

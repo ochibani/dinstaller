@@ -917,9 +917,13 @@ ChoicePage::doReplaceSelectedPartition( const QModelIndex& current )
             m_reuseHomeCheckBox->setVisible( !homePartitionPath->isEmpty() );
             if ( !homePartitionPath->isEmpty() )
             {
+                const QString distro
+                    = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
                 m_reuseHomeCheckBox->setText( tr( "Reuse %1 as home partition for %2", "@label" )
                                                   .arg( *homePartitionPath )
-                                                  .arg( Calamares::Branding::instance()->shortProductName() ) );
+                                                  .arg( distro.isEmpty()
+                                                            ? Calamares::Branding::instance()->shortProductName()
+                                                            : distro ) );
             }
             delete homePartitionPath;
 
@@ -1084,14 +1088,18 @@ ChoicePage::updateActionChoicePreview( InstallChoice choice )
                  [ this, sizeLabel ]( const QString& path, qint64 size, qint64 sizeNext )
                  {
                      Q_UNUSED( path )
-                     sizeLabel->setText(
-                         tr( "%1 will be shrunk to %2MiB and a new "
-                             "%3MiB partition will be created for %4.",
-                             "@info, %1 is partition name, %4 is product name" )
-                             .arg( m_beforePartitionBarsView->selectionModel()->currentIndex().data().toString() )
-                             .arg( Calamares::BytesToMiB( size ) )
-                             .arg( Calamares::BytesToMiB( sizeNext ) )
-                             .arg( Calamares::Branding::instance()->shortProductName() ) );
+const QString distro
+                              = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
+                          sizeLabel->setText(
+                              tr( "%1 will be shrunk to %2MiB and a new "
+                                  "%3MiB partition will be created for %4.",
+                                  "@info, %1 is partition name, %4 is the selected distribution" )
+                                  .arg( m_beforePartitionBarsView->selectionModel()->currentIndex().data().toString() )
+                                  .arg( Calamares::BytesToMiB( size ) )
+                                  .arg( Calamares::BytesToMiB( sizeNext ) )
+                                  .arg( distro.isEmpty()
+                                            ? Calamares::Branding::instance()->shortProductName()
+                                            : distro ) );
                  } );
 
         m_previewAfterFrame->show();
@@ -1221,23 +1229,26 @@ ChoicePage::setupEfiSystemPartitionSelector()
 
     // Only the already existing ones:
     QList< Partition* > efiSystemPartitions = m_core->efiSystemPartitions();
+    const QString distro
+        = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
+    const QString distroName = distro.isEmpty() ? Calamares::Branding::instance()->shortProductName() : distro;
 
     if ( efiSystemPartitions.count() == 0 )  //should never happen
     {
         m_efiLabel->setText( tr( "An EFI system partition cannot be found anywhere "
                                  "on this system. Please go back and use manual "
                                  "partitioning to set up %1.",
-                                 "@info, %1 is product name" )
-                                 .arg( Calamares::Branding::instance()->shortProductName() ) );
+                                 "@info, %1 is the selected distribution" )
+                                 .arg( distroName ) );
         updateNextEnabled();
     }
     else if ( efiSystemPartitions.count() == 1 )  //probably most usual situation
     {
         m_efiLabel->setText( tr( "The EFI system partition at %1 will be used for "
                                  "starting %2.",
-                                 "@info, %1 is partition path, %2 is product name" )
+                                 "@info, %1 is partition path, %2 is the selected distribution" )
                                  .arg( efiSystemPartitions.first()->partitionPath() )
-                                 .arg( Calamares::Branding::instance()->shortProductName() ) );
+                                 .arg( distroName ) );
     }
     else
     {
