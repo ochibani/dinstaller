@@ -14,6 +14,7 @@
 #include "ViewManager.h"
 
 #include "Branding.h"
+#include "GlobalStorage.h"
 #include "JobQueue.h"
 #include "Settings.h"
 
