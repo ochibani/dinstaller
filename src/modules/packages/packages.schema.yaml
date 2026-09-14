@@ -13,7 +13,6 @@ properties:
             - apt
             - auto
             - dnf
-            - dnf5
             - entropy
             - luet
             - packagekit

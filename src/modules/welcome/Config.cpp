@@ -78,8 +78,7 @@ Config::retranslate()
     else
     {
         m_warningMessage = tr( "This program will ask you some questions and "
-                               "set up %2 on your computer." )
-                               .arg( branding ? branding->productName() : QString() );
+                               "set up a Linux distribution on your computer." );
     }
 
     emit warningMessageChanged( m_warningMessage );
@@ -278,7 +277,7 @@ Config::genericWelcomeMessage() const
     else
     {
         message = welcomeStyle ? tr( "<h1>Welcome to the Calamares installer for %1</h1>" )
-                               : tr( "<h1>Welcome to the %1 installer</h1>" );
+                               : tr( "<h1>Welcome to %1</h1>" );
     }
 
     return message;

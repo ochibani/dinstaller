@@ -280,20 +280,15 @@ class PMApt(PackageManager):
 
 
 class PMDnf(PackageManager):
-    """
-    This is "legacy" DNF, called DNF-4 even though the
-    executable is dnf-3 in modern Fedora. Executable dnf
-    is a symlink to dnf-3 in systems that use it.
-    """
     backend = "dnf"
 
     def install(self, pkgs, from_local=False):
-        check_target_env_call(["dnf-3", "-y", "install"] + pkgs)
+        check_target_env_call(["dnf", "-y", "install"] + pkgs)
 
     def remove(self, pkgs):
         # ignore the error code for now because dnf thinks removing a
         # nonexistent package is an error
-        target_env_call(["dnf-3", "--disablerepo=*", "-C", "-y",
+        target_env_call(["dnf", "--disablerepo=*", "-C", "-y",
                          "remove"] + pkgs)
 
     def update_db(self):
@@ -301,31 +296,7 @@ class PMDnf(PackageManager):
         pass
 
     def update_system(self):
-        check_target_env_call(["dnf-3", "-y", "upgrade"])
-
-
-class PMDnf5(PackageManager):
-    """
-    This is "modern" DNF, DNF-5 which is for Fedora 41 (presumably)
-    and later. Executable dnf is a symlink to dnf5 in systems that use it.
-    """
-    backend = "dnf5"
-
-    def install(self, pkgs, from_local=False):
-        check_target_env_call(["dnf5", "-y", "install"] + pkgs)
-
-    def remove(self, pkgs):
-        # ignore the error code for now because dnf thinks removing a
-        # nonexistent package is an error
-        target_env_call(["dnf5", "--disablerepo=*", "-C", "-y",
-                         "remove"] + pkgs)
-
-    def update_db(self):
-        # Doesn't need updates
-        pass
-
-    def update_system(self):
-        check_target_env_call(["dnf5", "-y", "upgrade"])
+        check_target_env_call(["dnf", "-y", "upgrade"])
 
 
 class PMDummy(PackageManager):

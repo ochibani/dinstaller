@@ -142,6 +142,36 @@ jobDescriptions( const Calamares::JobList& jobs )
     return jobsLines;
 }
 
+/** @brief A display name for the to-be-installed distribution
+ *
+ * Returns the pretty name of the selected distribution (from the DISTRO
+ * global-storage key) for the partition preview label, falling back to
+ * the branding bootloader entry name when unavailable.
+ */
+static QString
+distroDisplayName()
+{
+    const QString distro = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO" ).toString();
+
+    if ( distro == QStringLiteral( "debian" ) )
+    {
+        return QStringLiteral( "Debian" );
+    }
+    if ( distro == QStringLiteral( "fedora" ) )
+    {
+        return QStringLiteral( "Fedora" );
+    }
+    if ( distro == QStringLiteral( "arch" ) )
+    {
+        return QStringLiteral( "Arch" );
+    }
+    if ( !distro.isEmpty() )
+    {
+        return distro;
+    }
+    return Calamares::Branding::instance()->string( Calamares::Branding::BootloaderEntryName );
+}
+
 /** @brief A top-level description of what @p choice does
  *
  * Returns a translated string describing what @p choice will do.
@@ -335,8 +365,7 @@ PartitionViewStep::createSummaryWidget() const
         previewLabels->setModel( info.partitionModelAfter );
         preview->setSelectionMode( QAbstractItemView::NoSelection );
         previewLabels->setSelectionMode( QAbstractItemView::NoSelection );
-        previewLabels->setCustomNewRootLabel(
-            Calamares::Branding::instance()->string( Calamares::Branding::BootloaderEntryName ) );
+        previewLabels->setCustomNewRootLabel( distroDisplayName() );
         info.partitionModelAfter->setParent( widget );
         field = new QVBoxLayout;
         Calamares::unmarginLayout( field );

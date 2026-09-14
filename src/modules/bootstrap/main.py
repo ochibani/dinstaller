@@ -100,9 +100,34 @@ def bootstrap_debian(root_mount_point, packages):
 
 def bootstrap_fedora(root_mount_point, packages):
     """Bootstrap Fedora using dnf --installroot"""
-    dnf_command = ["dnf", "--installroot=" + root_mount_point,
-                   "-y", "install"] + packages
+    dnf_command = ["dnf", "--installroot=" + root_mount_point]
+    # The fresh target chroot has neither /etc/os-release nor an rpm database,
+    # so dnf cannot resolve $releasever in the copied repository files and leaves
+    # the variable literal, turning every metalink/baseurl into a 404. Pass the
+    # live system's release id explicitly instead.
+    releasever = None
+    try:
+        with open("/etc/os-release") as f:
+            for line in f:
+                if line.startswith("VERSION_ID="):
+                    releasever = line.split("=", 1)[1].strip().strip('"\'')
+                    break
+    except OSError:
+        pass
+    if releasever:
+        libcalamares.utils.debug("Using releasever " + releasever)
+        dnf_command += ["--releasever=" + releasever]
+    dnf_command += ["-y", "install"] + packages
     run_in_host(dnf_command, line_cb)
+    # Give the fresh chroot an identity matching the release just installed so
+    # later chrooted dnf and systemd steps have a usable os-release as well.
+    try:
+        if os.path.exists("/etc/os-release"):
+            dest = os.path.join(root_mount_point, "etc", "os-release")
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            shutil.copy2("/etc/os-release", dest)
+    except OSError as e:
+        libcalamares.utils.warning("Failed to seed os-release: " + str(e))
 
 
 def run():
@@ -170,6 +195,19 @@ def run():
         else:
             libcalamares.utils.debug("BIOS firmware, installing grub-pc")
             base_packages += ["grub-pc"]
+
+    # Fedora: install the GRUB flavour matching the live system's firmware.
+    # GRUB for BIOS (i386-pc) is provided by grub2-pc, GRUB for UEFI by
+    # grub2-efi-x64. The base list already covers UEFI, so this only needs
+    # to add grub2-pc for BIOS targets, otherwise grub2-install cannot use
+    # the target firmware.
+    if distro == "fedora":
+        fw_type = libcalamares.globalstorage.value("firmwareType")
+        if not fw_type:
+            fw_type = "efi" if os.path.isdir("/sys/firmware/efi") else "bios"
+        if fw_type != "efi":
+            libcalamares.utils.debug("BIOS firmware, installing grub2-pc")
+            base_packages += ["grub2-pc"]
 
     # Run the appropriate bootstrap
     try:

@@ -335,22 +335,30 @@ ViewManager::next()
         {
             QString title = settings->isSetupMode() ? tr( "Continue with Setup?", "@title" )
                                                     : tr( "Continue with Installation?", "@title" );
-            QString question = settings->isSetupMode()
-                ? tr( "The %1 setup program is about to make changes to your "
-                      "disk in order to set up %2.<br/><strong>You will not be able "
-                      "to undo these changes.</strong>",
-                      "%1 is short product name, %2 is short product name with version" )
-                : tr( "The %1 installer is about to make changes to your "
-                      "disk in order to install %2.<br/><strong>You will not be able "
-                      "to undo these changes.</strong>",
-                      "%1 is short product name, %2 is short product name with version" );
+            const auto* const branding = Calamares::Branding::instance();
+            QString question;
+            if ( settings->isSetupMode() )
+            {
+                question = tr( "The %1 setup program is about to make changes to your "
+                               "disk in order to set up %2.<br/><strong>You will not be able "
+                               "to undo these changes.</strong>",
+                               "%1 is short product name, %2 is short product name with version" )
+                    .arg( branding->shortProductName(), branding->shortVersionedName() );
+            }
+            else
+            {
+                question = tr( "Installing <b>%1</b> is about to make changes to your "
+                               "disk.<br/><strong>You will not be able "
+                               "to undo these changes.</strong>",
+                               "%1 is short product name" )
+                    .arg( branding->shortProductName() );
+            }
             QString confirm
                 = settings->isSetupMode() ? tr( "&Set Up Now", "@button" ) : tr( "&Install Now", "@button" );
 
-            const auto* branding = Calamares::Branding::instance();
             int reply = questionBox( m_widget,
                                      title,
-                                     question.arg( branding->shortProductName(), branding->shortVersionedName() ),
+                                     question,
                                      confirm,
                                      tr( "Go &Back", "@button" ) );
             if ( reply == 1 )

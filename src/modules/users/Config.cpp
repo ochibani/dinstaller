@@ -428,8 +428,36 @@ invalidEmpty( const QString& s )
     return s.isEmpty() ? QStringLiteral( "^" ) : s;
 }
 
+/** @brief Default hostname for the selected distribution
+ *
+ * Matches the default hostnames used by the official installers, with a
+ * generic fallback for unlisted or unknown distributions.
+ */
+static QString
+distroDefaultHostname()
+{
+    const QString distro = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO" ).toString();
+
+    if ( distro == QStringLiteral( "debian" ) )
+    {
+        return QStringLiteral( "debian" );
+    }
+    if ( distro == QStringLiteral( "fedora" ) )
+    {
+        return QStringLiteral( "fedora" );
+    }
+    if ( distro == QStringLiteral( "arch" ) )
+    {
+        return QStringLiteral( "archlinux" );
+    }
+    return QStringLiteral( "distroinstaller" );
+}
+
 STATICTEST QString
-makeHostnameSuggestion( const QString& templateString, const QStringList& fullNameParts, const QString& loginName )
+makeHostnameSuggestion( const QString& templateString,
+                        const QStringList& fullNameParts,
+                        const QString& loginName,
+                        const QString& distro = QStringLiteral( "distroinstaller" ) )
 {
     Calamares::String::DictionaryExpander d;
     // User data
@@ -437,6 +465,8 @@ makeHostnameSuggestion( const QString& templateString, const QStringList& fullNa
            invalidEmpty( fullNameParts.isEmpty() ? QString() : cleanupForHostname( fullNameParts.first() ) ) )
         .add( QStringLiteral( "name" ), invalidEmpty( cleanupForHostname( fullNameParts.join( QString() ) ) ) )
         .add( QStringLiteral( "login" ), invalidEmpty( cleanupForHostname( loginName ) ) )
+        // Distribution data
+        .add( QStringLiteral( "distro" ), invalidEmpty( cleanupForHostname( distro ) ) )
         // Hardware data
         .add( QStringLiteral( "product" ), guessProductName() )
         .add( QStringLiteral( "product2" ), cleanupForHostname( QSysInfo::prettyProductName() ) )
@@ -505,7 +535,8 @@ Config::setFullName( const QString& name )
         }
         if ( !m_customHostName )
         {
-            const QString hostname = makeHostnameSuggestion( m_hostnameTemplate, cleanParts, loginName() );
+            const QString hostname
+                = makeHostnameSuggestion( m_hostnameTemplate, cleanParts, loginName(), distroDefaultHostname() );
             if ( !hostname.isEmpty() && hostname != m_hostname )
             {
                 setHostName( hostname );
