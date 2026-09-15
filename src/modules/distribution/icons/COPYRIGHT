@@ -1,0 +1,49 @@
+SPDX-FileCopyrightText: 2026 Distro Installer contributors
+SPDX-License-Identifier: CC0-1.0
+
+This directory contains the distribution logos shown on the "select your
+distribution" page of the installer.
+
+Per-file sources and licenses:
+
+- arch.svg
+    Vector path from the Simple Icons set
+    (https://github.com/simple-icons/simple-icons, icons/archlinux.svg),
+    tinted with the Arch Linux brand color #1793D1.
+    License: CC0-1.0 (see LICENSES/CC0-1.0.txt at the repository root).
+
+- debian.svg
+    Vector path from the Simple Icons set
+    (https://github.com/simple-icons/simple-icons, icons/debian.svg),
+    tinted with the Debian brand color #A81D33.
+    License: CC0-1.0 (see LICENSES/CC0-1.0.txt at the repository root).
+
+- fedora.svg
+    Vector path from the Simple Icons set
+    (https://github.com/simple-icons/simple-icons, icons/fedora.svg),
+    tinted with the Fedora brand color #51A2DA.
+    License: CC0-1.0 (see LICENSES/CC0-1.0.txt at the repository root).
+
+- void.svg
+    Vector path from the Simple Icons set
+    (https://github.com/simple-icons/simple-icons, icons/voidlinux.svg),
+    tinted with the Void Linux brand color #478061.
+    License: CC0-1.0 (see LICENSES/CC0-1.0.txt at the repository root).
+
+- gentoo.svg
+    Vector path from the Simple Icons set
+    (https://github.com/simple-icons/simple-icons, icons/gentoo.svg),
+    tinted with the Gentoo brand color #54487A.
+    License: CC0-1.0 (see LICENSES/CC0-1.0.txt at the repository root).
+
+- alpine.svg
+    Vector path from the Simple Icons set
+    (https://github.com/simple-icons/simple-icons, icons/alpinelinux.svg),
+    tinted with the Alpine Linux brand color #0D597F.
+    License: CC0-1.0 (see LICENSES/CC0-1.0.txt at the repository root).
+
+The wordmarks and logos depicted are trademarks of their respective
+owners (Void Linux, the Gentoo Foundation, the Alpine Linux project,
+Arch Linux, Software in the Public Interest for Debian, and Red Hat
+for Fedora). Use in the installer is limited to identifying the
+distributions supported for installation.
