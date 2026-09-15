@@ -211,14 +211,14 @@ IMAGE_DIR="$BUILD_DIR/AppDir"
 
 # Munge the desktop file to not use absolute paths or pkexec
 sed -i \
-    -e 's+^Exec=.*+Exec=dinstaller+' \
+    -e 's+^Exec=.*+Exec=calamares+' \
     -e 's+^Name=.*+Name=Calamares+' \
     "$IMAGE_DIR"/usr/share/applications/distro-installer.desktop
 
 # Replace the executable with a shell-proxy
-test -x "$IMAGE_DIR/usr/bin/dinstaller" || { echo "! Does not seem to have installed dinstaller"; exit 1; }
-mv "$IMAGE_DIR/usr/bin/dinstaller" "$IMAGE_DIR/usr/bin/dinstaller.bin"
-cat > "$IMAGE_DIR/usr/bin/dinstaller" <<"EOF"
+test -x "$IMAGE_DIR/usr/bin/calamares" || { echo "! Does not seem to have installed calamares"; exit 1; }
+mv "$IMAGE_DIR/usr/bin/calamares" "$IMAGE_DIR/usr/bin/calamares.bin"
+cat > "$IMAGE_DIR/usr/bin/calamares" <<"EOF"
 #! /bin/sh
 #
 # Calamares proxy-script. Runs Calamares with XDG support enabled,
@@ -229,10 +229,10 @@ export XDG_DATA_DIRS="${XDG_DATA_DIRS}${APPDIR}/usr/share/"
 export XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS}${APPDIR}/etc/:${APPDIR}/usr/share/"
 export PYTHONPATH="${APPDIR}/usr/lib:"
 cd "$APPDIR"
-exec "$APPDIR"/usr/bin/dinstaller.bin -X "$@"
+exec "$APPDIR"/usr/bin/calamares.bin -X "$@"
 EOF
-chmod 755 "$IMAGE_DIR/usr/bin/dinstaller"
-test -x "$IMAGE_DIR/usr/bin/dinstaller" || { echo "! Does not seem to have proxy for dinstaller"; exit 1; }
+chmod 755 "$IMAGE_DIR/usr/bin/calamares"
+test -x "$IMAGE_DIR/usr/bin/calamares" || { echo "! Does not seem to have proxy for calamares"; exit 1; }
 
 ### Install additional files
 #
@@ -258,6 +258,8 @@ if test -z "$CONFIG_DIR" ; then
     mkdir "$ETC_DIR/modules"
     test -d "$SRC_DIR/src/modules" && cp "$SRC_DIR"/src/modules/*/*.conf "$ETC_DIR"/modules/
     test -d "$SRC_DIR/src/scripts" && cp -r "$SRC_DIR/src/scripts" "$ETC_DIR"
+    chmod 755 "$ETC_DIR/scripts"/*
+    chmod 644 "$ETC_DIR/scripts/90-mkinitcpio-install.hook"
     test -d "$SRC_DIR/src/images" && cp -r "$SRC_DIR/src/images" "$ETC_DIR"
     test -d "$SRC_DIR/src/branding" && cp -r "$SRC_DIR/src/branding" "$IMAGE_DIR/usr/share/calamares"
 else

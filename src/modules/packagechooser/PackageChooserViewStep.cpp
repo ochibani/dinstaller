@@ -55,6 +55,9 @@ PackageChooserViewStep::widget()
 {
     if ( !m_widget )
     {
+        // The distribution has been selected by now, so the per-item packages
+        // (and thus which desktops are available) are known.
+        m_config->buildModel();
         m_widget = new PackageChooserPage( m_config->mode(), nullptr );
         connect( m_widget,
                  &PackageChooserPage::selectionChanged,
@@ -112,6 +115,15 @@ PackageChooserViewStep::isAtEnd() const
 void
 PackageChooserViewStep::onActivate()
 {
+    if ( !m_widget )
+    {
+        return;
+    }
+
+    // Rebuild if the distribution changed since the page was created, so that
+    // availability of the desktops (and the default selection) stay in sync.
+    m_config->buildModel();
+
     if ( !m_widget->hasSelection() )
     {
         m_widget->setSelection( m_config->defaultSelectionIndex() );

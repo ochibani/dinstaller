@@ -64,6 +64,35 @@ using InstallChoice = Config::InstallChoice;
 using SwapChoice = Config::SwapChoice;
 
 /**
+ * @brief Returns the pretty name of the selected distribution (from the DISTRO
+ *      global-storage key) for the partition preview label, falling back to
+ *      the branding bootloader entry name when unavailable.
+ */
+static QString
+distroDisplayName()
+{
+    const QString distro = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO" ).toString();
+
+    if ( distro == QStringLiteral( "debian" ) )
+    {
+        return QStringLiteral( "Debian" );
+    }
+    if ( distro == QStringLiteral( "fedora" ) )
+    {
+        return QStringLiteral( "Fedora" );
+    }
+    if ( distro == QStringLiteral( "arch" ) )
+    {
+        return QStringLiteral( "Arch" );
+    }
+    if ( !distro.isEmpty() )
+    {
+        return distro;
+    }
+    return Calamares::Branding::instance()->string( Calamares::Branding::BootloaderEntryName );
+}
+
+/**
  * @brief ChoicePage::ChoicePage is the default constructor. Called on startup as part of
  *      the module loading code path.
  * @param parent the QWidget parent.
@@ -1133,8 +1162,7 @@ const QString distro
         m_afterPartitionBarsView->setNestedPartitionsMode( mode );
         m_afterPartitionLabelsView = new PartitionLabelsView( m_previewAfterFrame );
         m_afterPartitionLabelsView->setExtendedPartitionHidden( mode == PartitionBarsView::NoNestedPartitions );
-        m_afterPartitionLabelsView->setCustomNewRootLabel(
-            Calamares::Branding::instance()->string( Calamares::Branding::BootloaderEntryName ) );
+        m_afterPartitionLabelsView->setCustomNewRootLabel( distroDisplayName() );
 
         PartitionModel* model = m_core->partitionModelForDevice( selectedDevice() );
 
@@ -1738,6 +1766,17 @@ ChoicePage::shouldShowEncryptWidget( Config::InstallChoice choice ) const
 }
 
 void
+ChoicePage::refreshDistroLabels()
+{
+    updateActionDescriptionsTr();
+
+    if ( m_afterPartitionLabelsView )
+    {
+        m_afterPartitionLabelsView->setCustomNewRootLabel( distroDisplayName() );
+    }
+}
+
+void
 ChoicePage::updateActionDescriptionsTr()
 {
     if ( m_osproberEntriesCount == 0 )
@@ -1753,12 +1792,12 @@ ChoicePage::updateActionDescriptionsTr()
                                     "currently present on the selected storage device." ) );
 
         m_alongsideButton->setText( tr( "<strong>Install alongside</strong><br/>"
-                                        "The installer will shrink a partition to make room for %1." )
-                                        .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+"The installer will shrink a partition to make room for %1." )
+                                         .arg( distroDisplayName() ) );
 
         m_replaceButton->setText( tr( "<strong>Replace a partition</strong><br/>"
                                       "Replaces a partition with %1." )
-                                      .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+                                      .arg( distroDisplayName() ) );
     }
     if ( m_osproberEntriesCount == 1 )
     {
@@ -1772,8 +1811,8 @@ ChoicePage::updateActionDescriptionsTr()
                                          .arg( m_osproberOneEntryName ) );
 
             m_alongsideButton->setText( tr( "<strong>Install alongside</strong><br/>"
-                                            "The installer will shrink a partition to make room for %1." )
-                                            .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+"The installer will shrink a partition to make room for %1." )
+                                             .arg( distroDisplayName() ) );
 
             m_eraseButton->setText( tr( "<strong>Erase disk</strong><br/>"
                                         "This will <font color=\"red\">delete</font> all data "
@@ -1781,7 +1820,7 @@ ChoicePage::updateActionDescriptionsTr()
 
             m_replaceButton->setText( tr( "<strong>Replace a partition</strong><br/>"
                                           "Replaces a partition with %1." )
-                                          .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+                                          .arg( distroDisplayName() ) );
         }
         else
         {
@@ -1792,8 +1831,8 @@ ChoicePage::updateActionDescriptionsTr()
                                          "before any change is made to the storage device." ) );
 
             m_alongsideButton->setText( tr( "<strong>Install alongside</strong><br/>"
-                                            "The installer will shrink a partition to make room for %1." )
-                                            .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+"The installer will shrink a partition to make room for %1." )
+                                             .arg( distroDisplayName() ) );
 
             m_eraseButton->setText( tr( "<strong>Erase disk</strong><br/>"
                                         "This will <font color=\"red\">delete</font> all data "
@@ -1801,7 +1840,7 @@ ChoicePage::updateActionDescriptionsTr()
 
             m_replaceButton->setText( tr( "<strong>Replace a partition</strong><br/>"
                                           "Replaces a partition with %1." )
-                                          .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+                                          .arg( distroDisplayName() ) );
         }
     }
     if ( m_osproberEntriesCount >= 2 )
@@ -1814,8 +1853,8 @@ ChoicePage::updateActionDescriptionsTr()
                                      "before any change is made to the storage device." ) );
 
         m_alongsideButton->setText( tr( "<strong>Install alongside</strong><br/>"
-                                        "The installer will shrink a partition to make room for %1." )
-                                        .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+"The installer will shrink a partition to make room for %1." )
+                                         .arg( distroDisplayName() ) );
 
         m_eraseButton->setText( tr( "<strong>Erase disk</strong><br/>"
                                     "This will <font color=\"red\">delete</font> all data "
@@ -1823,7 +1862,7 @@ ChoicePage::updateActionDescriptionsTr()
 
         m_replaceButton->setText( tr( "<strong>Replace a partition</strong><br/>"
                                       "Replaces a partition with %1." )
-                                      .arg( Calamares::Branding::instance()->shortVersionedName() ) );
+                                      .arg( distroDisplayName() ) );
     }
     if ( m_osproberEntriesCount < 0 )
     {

@@ -27,6 +27,8 @@ struct PackageItem
     QPixmap screenshot;
     QStringList packageNames;
     QVariantMap netinstallData;
+    /// @brief Whether this item is selectable for the current distribution
+    bool enabled = true;
 
     /// @brief Create blank PackageItem
     PackageItem();
@@ -93,6 +95,10 @@ public:
 
     int rowCount( const QModelIndex& index ) const override;
     QVariant data( const QModelIndex& index, int role ) const override;
+    Qt::ItemFlags flags( const QModelIndex& index ) const override;
+
+    /// @brief Remove all items from the model
+    void clear();
 
     /// @brief Direct (non-abstract) access to package data
     const PackageItem& packageData( int r ) const { return m_packages[ r ]; }
@@ -125,7 +131,8 @@ public:
         NameRole = Qt::DisplayRole,
         DescriptionRole = Qt::UserRole,
         ScreenshotRole,
-        IdRole
+        IdRole,
+        DisabledRole
     };
 
 private:

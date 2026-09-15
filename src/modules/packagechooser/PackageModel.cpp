@@ -15,6 +15,8 @@
 #include "utils/Logger.h"
 #include "utils/Variant.h"
 
+#include <QBrush>
+#include <QColor>
 #include <QFileInfo>
 
 /** @brief A wrapper for Calamares::getSubMap that excludes the success param
@@ -71,22 +73,30 @@ PackageItem::PackageItem( const QVariantMap& item_map )
     , packageNames( Calamares::getStringList( item_map, "packages" ) )
     , netinstallData( getSubMap( item_map, "netinstall" ) )
 {
-    // Expand $PACKAGES from distroPackages in GlobalStorage
+    // Expand $PACKAGES from distroPackages in GlobalStorage. Once a
+    // distribution has been selected, an item that depends on distro
+    // packages but has none available is marked as disabled (greyed out
+    // and not selectable). The special "No Desktop" item (empty id) is
+    // always available.
     if ( packageNames.contains( "$PACKAGES" ) || packageNames.contains( "${PACKAGES}" ) )
     {
         Calamares::GlobalStorage* gs = Calamares::JobQueue::instance()->globalStorage();
-        if ( gs && gs->contains( "distroPackages" ) && !id.isEmpty() )
+        if ( gs && gs->contains( "distroPackages" ) )
         {
-            QVariantMap distroPackages = gs->value( "distroPackages" ).toMap();
-            if ( distroPackages.contains( id ) )
+            QStringList resolved;
+            const QVariantMap distroPackages = gs->value( "distroPackages" ).toMap();
+            if ( !id.isEmpty() && distroPackages.contains( id ) )
             {
-                QStringList resolved;
                 const QVariantList gsPackages = distroPackages.value( id ).toList();
                 for ( const auto& p : gsPackages )
                 {
                     resolved.append( p.toString() );
                 }
-                packageNames = resolved;
+            }
+            packageNames = resolved;
+            if ( !id.isEmpty() )
+            {
+                enabled = !packageNames.isEmpty();
             }
         }
     }
@@ -128,6 +138,26 @@ PackageListModel::addPackage( PackageItem&& p )
         m_packages.append( p );
         endInsertRows();
     }
+}
+
+void
+PackageListModel::clear()
+{
+    beginResetModel();
+    m_packages.clear();
+    endResetModel();
+}
+
+Qt::ItemFlags
+PackageListModel::flags( const QModelIndex& index ) const
+{
+    Qt::ItemFlags f = QAbstractListModel::flags( index );
+    if ( index.isValid() && index.row() >= 0 && index.row() < m_packages.count()
+         && !m_packages[ index.row() ].enabled )
+    {
+        f &= ~( Qt::ItemIsEnabled | Qt::ItemIsSelectable );
+    }
+    return f;
 }
 
 QStringList
@@ -211,6 +241,18 @@ PackageListModel::data( const QModelIndex& index, int role ) const
     else if ( role == IdRole )
     {
         return m_packages[ row ].id;
+    }
+    else if ( role == DisabledRole )
+    {
+        return !m_packages[ row ].enabled;
+    }
+    else if ( role == Qt::ForegroundRole )
+    {
+        if ( !m_packages[ row ].enabled )
+        {
+            return QVariant( QBrush( QColor( 128, 128, 128 ) ) );
+        }
+        return QVariant();
     }
 
     return QVariant();

@@ -307,6 +307,65 @@ fillModel( PackageListModel* model, const QVariantList& items )
 }
 
 void
+Config::buildModel()
+{
+    Calamares::GlobalStorage* gs = Calamares::JobQueue::instance()->globalStorage();
+    const QString distro = gs ? gs->value( "DISTRO" ).toString() : QString();
+    if ( m_modelBuilt && distro == m_builtForDistro )
+    {
+        return;
+    }
+
+    m_builtForDistro = distro;
+    m_modelBuilt = true;
+    m_model->clear();
+    if ( !m_items.isEmpty() )
+    {
+        fillModel( m_model, m_items );
+    }
+    resolveDefaultIndex();
+}
+
+void
+Config::resolveDefaultIndex()
+{
+    m_defaultModelIndex = QModelIndex();
+
+    if ( !m_defaultItemId.isEmpty() )
+    {
+        for ( int i = 0; i < m_model->packageCount(); ++i )
+        {
+            const auto& item = m_model->packageData( i );
+            if ( item.id == m_defaultItemId && item.enabled )
+            {
+                m_defaultModelIndex = m_model->index( i, 0 );
+                return;
+            }
+        }
+    }
+
+    // The configured default is not available for this distribution. Fall back
+    // to the first enabled desktop, then to any enabled item (e.g. "No Desktop").
+    for ( int i = 0; i < m_model->packageCount(); ++i )
+    {
+        const auto& item = m_model->packageData( i );
+        if ( item.enabled && !item.id.isEmpty() )
+        {
+            m_defaultModelIndex = m_model->index( i, 0 );
+            return;
+        }
+    }
+    for ( int i = 0; i < m_model->packageCount(); ++i )
+    {
+        if ( m_model->packageData( i ).enabled )
+        {
+            m_defaultModelIndex = m_model->index( i, 0 );
+            return;
+        }
+    }
+}
+
+void
 Config::setConfigurationMap( const QVariantMap& configurationMap )
 {
     m_mode = packageChooserModeNames().find( Calamares::getString( configurationMap, "mode" ),
@@ -321,23 +380,11 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
 
     if ( configurationMap.contains( "items" ) )
     {
-        fillModel( m_model, configurationMap.value( "items" ).toList() );
-
-        QString default_item_id = Calamares::getString( configurationMap, "default" );
-        if ( !default_item_id.isEmpty() )
-        {
-            for ( int item_n = 0; item_n < m_model->packageCount(); ++item_n )
-            {
-                QModelIndex item_idx = m_model->index( item_n, 0 );
-                QVariant item_id = m_model->data( item_idx, PackageListModel::IdRole );
-
-                if ( item_id.toString() == default_item_id )
-                {
-                    m_defaultModelIndex = item_idx;
-                    break;
-                }
-            }
-        }
+        // The model is built later (see buildModel), when the chooser page is
+        // shown, so that the selected distribution and its per-item packages
+        // are known by then.
+        m_items = configurationMap.value( "items" ).toList();
+        m_defaultItemId = Calamares::getString( configurationMap, "default" );
     }
     else
     {

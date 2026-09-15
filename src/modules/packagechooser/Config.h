@@ -19,6 +19,8 @@
 #include <memory>
 #include <optional>
 
+#include <QVariantList>
+
 enum class PackageChooserMode
 {
     Optional,  // zero or one
@@ -69,6 +71,15 @@ public:
     void setDefaultId( const Calamares::ModuleSystem::InstanceKey& defaultId ) { m_defaultId = defaultId; }
     void setConfigurationMap( const QVariantMap& ) override;
 
+    /** @brief Build (or rebuild) the model for the currently-selected distribution
+     *
+     * The model is built lazily, when the chooser page is shown, because the
+     * per-distribution package lists are only known after the distribution
+     * page has been left. Calling this again after the distribution has
+     * changed rebuilds the model.
+     */
+    void buildModel();
+
     PackageChooserMode mode() const { return m_mode; }
     PackageListModel* model() const { return m_model; }
     QModelIndex defaultSelectionIndex() const { return m_defaultModelIndex; }
@@ -106,8 +117,20 @@ signals:
     void prettyStatusChanged();
 
 private:
+    /// @brief Pick a default item that is enabled for the current distribution
+    void resolveDefaultIndex();
+
     PackageListModel* m_model = nullptr;
     QModelIndex m_defaultModelIndex;
+
+    /// Raw *items* list from the configuration, built into the model lazily
+    QVariantList m_items;
+    /// Configured default item id (may be unavailable for some distributions)
+    QString m_defaultItemId;
+    /// Distribution the model was last built for
+    QString m_builtForDistro;
+    /// Whether the model has been built at least once
+    bool m_modelBuilt = false;
 
     /// Selection mode for this module
     PackageChooserMode m_mode = PackageChooserMode::Optional;

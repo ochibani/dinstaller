@@ -494,6 +494,10 @@ PartitionViewStep::onActivate()
 {
     m_config->fillGSSecondaryConfiguration();
 
+    // Refresh texts that embed the selected distribution's name; the
+    // DISTRO global-storage key is only set after leaving the Distribution page.
+    m_choicePage->refreshDistroLabels();
+
     // if we're coming back to PVS from the next VS
     if ( m_widget->currentWidget() == m_choicePage && m_config->installChoice() == Config::InstallChoice::Alongside )
     {

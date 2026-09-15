@@ -88,6 +88,15 @@ public:
     int lastSelectedDeviceIndex();
     void setLastSelectedDeviceIndex( int index );
 
+    /**
+     * @brief refreshDistroLabels updates the texts that embed the selected
+     *      distribution's name (the partition action buttons and the preview
+     *      labels). Call this when the page becomes visible, because the
+     *      DISTRO global-storage key is only filled in after an earlier
+     *      step (the Distribution page) has been left.
+     */
+    void refreshDistroLabels();
+
 signals:
     void nextStatusChanged( bool );
     void actionChosen();

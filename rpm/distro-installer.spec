@@ -51,6 +51,8 @@ Requires: gawk
 Requires: util-linux
 Requires: os-prober
 
+Conflicts: calamares
+
 %description
 Distro Installer is a distribution-independent installer framework
 built on top of Calamares. It provides a GUI installer that
@@ -84,12 +86,14 @@ install -dm0755 %{buildroot}%{_sysconfdir}/calamares/images
 cp -f settings.conf %{buildroot}%{_datadir}/calamares/settings.conf
 cp -f src/modules/*/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
 cp -rf src/scripts/. %{buildroot}%{_sysconfdir}/calamares/scripts/
+chmod 755 %{buildroot}%{_sysconfdir}/calamares/scripts/*
+chmod 644 %{buildroot}%{_sysconfdir}/calamares/scripts/90-mkinitcpio-install.hook
 cp -rf src/images/. %{buildroot}%{_sysconfdir}/calamares/images/
 
 %files
 %license LICENSES/GPL-3.0-or-later.txt
 %doc README.md
-%{_bindir}/dinstaller
+%{_bindir}/calamares
 %{_libdir}/libcalamares*
 %{_libdir}/calamares
 %{_libdir}/cmake/Calamares

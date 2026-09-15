@@ -40,6 +40,7 @@ Depends:
  util-linux,
  os-prober,
  debootstrap
+Conflicts: calamares
 Description: Distribution-independent installer framework
  Distro Installer is a distribution-independent installer framework
  built on top of Calamares. It provides a GUI installer that

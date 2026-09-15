@@ -21,6 +21,6 @@
     </screenshot>
   </screenshots>
   <provides>
-    <binary>dinstaller</binary>
+    <binary>calamares</binary>
   </provides>
 </component>
