@@ -47,14 +47,23 @@ void DistributionPage::setupUi()
     m_titleLabel = titleLabel;
     m_titleLabel->setText( tr( "Please select your distribution:" ) );
 
+    QGridLayout* gridLayout = new QGridLayout;
+    gridLayout->setSpacing( 16 );
+
+    constexpr int COLUMNS = 3;
+
     for ( int i = 0; i < m_entries.size(); ++i )
     {
         auto& entry = m_entries[i];
 
-        QHBoxLayout* rowLayout = new QHBoxLayout;
-        rowLayout->setSpacing( 12 );
+        QWidget* tile = new QWidget( this );
+        tile->setCursor( Qt::PointingHandCursor );
 
-        entry.iconLabel = new QLabel( this );
+        QVBoxLayout* tileLayout = new QVBoxLayout( tile );
+        tileLayout->setContentsMargins( 12, 12, 12, 12 );
+        tileLayout->setSpacing( 8 );
+
+        entry.iconLabel = new QLabel( tile );
         QPixmap pixmap( entry.iconPath );
         if ( !pixmap.isNull() )
         {
@@ -62,9 +71,13 @@ void DistributionPage::setupUi()
                 pixmap.scaled( ICON_SIZE, ICON_SIZE, Qt::KeepAspectRatio, Qt::SmoothTransformation ) );
         }
         entry.iconLabel->setFixedSize( ICON_SIZE, ICON_SIZE );
-        rowLayout->addWidget( entry.iconLabel );
+        entry.iconLabel->setAlignment( Qt::AlignHCenter | Qt::AlignVCenter );
+        tileLayout->addWidget( entry.iconLabel );
 
-        entry.radioButton = new QRadioButton( this );
+        QHBoxLayout* rowLayout = new QHBoxLayout;
+        rowLayout->setSpacing( 8 );
+
+        entry.radioButton = new QRadioButton( tile );
         entry.radioButton->setText( QString() );
         QFont radioFont = entry.radioButton->font();
         radioFont.setPointSize( 11 );
@@ -72,19 +85,23 @@ void DistributionPage::setupUi()
         m_buttonGroup->addButton( entry.radioButton, i );
         rowLayout->addWidget( entry.radioButton );
 
-        entry.nameLabel = new QLabel( this );
+        entry.nameLabel = new QLabel( tile );
         QFont nameFont = entry.nameLabel->font();
         nameFont.setPointSize( 11 );
         entry.nameLabel->setFont( nameFont );
         rowLayout->addWidget( entry.nameLabel );
 
         rowLayout->addStretch();
-        mainLayout->addLayout( rowLayout );
+        tileLayout->addLayout( rowLayout );
+
+        gridLayout->addWidget( tile, i / COLUMNS, i % COLUMNS );
 
         connect( entry.radioButton, &QRadioButton::clicked, this, [this, i]() {
             emit distributionSelected( m_entries[i].id );
         } );
     }
+
+    mainLayout->addLayout( gridLayout );
 
     mainLayout->addStretch();
     setLayout( mainLayout );
