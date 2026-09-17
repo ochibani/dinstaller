@@ -1,7 +1,7 @@
 #!/bin/bash
 # Display manager check and setup (distro-agnostic)
 # Detects the target distribution and links the display-manager.service
-# unit of the first installed display manager (ly, sddm, gdm, lxdm, lightdm).
+# unit of the first installed display manager (ly, sddm, gdm, lxdm, lightdm, cosmic-greeter).
 set -e
 
 # Determine the distribution: honor an override, otherwise read the
@@ -72,6 +72,9 @@ if is_installed lxdm; then
 fi
 if is_installed lightdm; then
     link_dm lightdm.service
+fi
+if is_installed cosmic-greeter; then
+    link_dm cosmic-greeter.service
 fi
 
 exit 0
