@@ -19,7 +19,12 @@
       <extracomment>Copyright year-year Name &lt;email-address&gt;</extracomment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/libcalamares/CalamaresAbout.cpp" line="20"/>
+        <source>Thanks to &lt;a href=&quot;https://calamares.io/team/&quot;&gt;the Calamares team&lt;/a&gt; and the &lt;a href=&quot;https://app.transifex.com/calamares/calamares/&quot;&gt;Calamares translators team&lt;/a&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ActiveDirectoryJob</name>
     <message>
@@ -344,7 +349,13 @@
       <comment>@error</comment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/libcalamares/pyboost/PythonJob.cpp" line="347"/>
+        <source>Boost.Python error in job &quot;%1&quot;</source>
+        <comment>@error</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>Calamares::QmlViewStep</name>
     <message>
@@ -398,7 +409,13 @@
       <comment>@info</comment>
       <translation>Ha acabat la verificació dels requeriments del sistema.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/libcalamares/modulesystem/RequirementsChecker.cpp" line="100"/>
+        <source>Requirements checking for module &apos;%1&apos; is complete.</source>
+        <comment>@info</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>Calamares::ViewManager</name>
     <message>
@@ -599,7 +616,13 @@ The installer will quit and all changes will be lost.</source>
       <translation>Voleu cancel·lar el procés d'instal·lació actual?
 L'instal·lador es tancarà i tots els canvis es perdran.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/libcalamaresui/ViewManager.cpp" line="354"/>
+        <source>Installing &lt;b&gt;%1&lt;/b&gt; is about to make changes to your disk.&lt;br/&gt;&lt;strong&gt;You will not be able to undo these changes.&lt;/strong&gt;</source>
+        <comment>%1 is the selected distribution</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>CalamaresPython::Helper</name>
     <message>
@@ -667,7 +690,14 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@info</comment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/ChangeFilesystemLabelJob.cpp" line="72"/>
+        <location filename="../src/modules/partition/jobs/ChangeFilesystemLabelJob.cpp" line="84"/>
+        <source>The installer failed to update partition table on disk &apos;%1&apos;.</source>
+        <comment>@info</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>CheckerContainer</name>
     <message>
@@ -675,7 +705,12 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <source>Gathering system information...</source>
       <translation>S'està obtenint la informació del sistema...</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/welcome/checker/CheckerContainer.cpp" line="38"/>
+        <source>Gathering system information…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ChoicePage</name>
     <message>
@@ -842,7 +877,15 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@label</comment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/gui/ChoicePage.cpp" line="1790"/>
+        <location filename="../src/modules/partition/gui/ChoicePage.cpp" line="1817"/>
+        <location filename="../src/modules/partition/gui/ChoicePage.cpp" line="1837"/>
+        <location filename="../src/modules/partition/gui/ChoicePage.cpp" line="1859"/>
+        <source>&lt;strong&gt;Erase disk&lt;/strong&gt;&lt;br/&gt;This will &lt;font color=&quot;red&quot;&gt;delete&lt;/font&gt; all data currently present on the selected storage device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ClearMountsJob</name>
     <message>
@@ -1162,7 +1205,47 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <source>&lt;h1&gt;Welcome to the %1 installer&lt;/h1&gt;</source>
       <translation>&lt;h1&gt;Us donen la benvinguda a l'instal·lador per a %1&lt;/h1&gt;</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/users/Config.cpp" line="253"/>
+        <source>&apos;%1&apos; is not allowed as username.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/users/Config.cpp" line="312"/>
+        <source>&apos;%1&apos; is not allowed as hostname.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/welcome/Config.cpp" line="57"/>
+        <source>This computer does not satisfy the minimum requirements for setting up a Linux distribution.&lt;br/&gt;Setup cannot continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/welcome/Config.cpp" line="60"/>
+        <source>This computer does not satisfy the minimum requirements for installing a Linux distribution.&lt;br/&gt;Installation cannot continue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/welcome/Config.cpp" line="66"/>
+        <source>This computer does not satisfy some of the recommended requirements for setting up a Linux distribution.&lt;br/&gt;Setup can continue, but some features might be disabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/welcome/Config.cpp" line="70"/>
+        <source>This computer does not satisfy some of the recommended requirements for installing a Linux distribution.&lt;br/&gt;Installation can continue, but some features might be disabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/welcome/Config.cpp" line="80"/>
+        <source>This program will ask you some questions and set up a Linux distribution on your computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/welcome/Config.cpp" line="280"/>
+        <source>&lt;h1&gt;Welcome to %1&lt;/h1&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ContextualProcessJob</name>
     <message>
@@ -1171,7 +1254,13 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@status</comment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/contextualprocess/ContextualProcessJob.cpp" line="88"/>
+        <source>Performing contextual processes&apos; job…</source>
+        <comment>@status</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>CreatePartitionDialog</name>
     <message>
@@ -1270,7 +1359,19 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@info</comment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/gui/PartitionDialogHelpers.cpp" line="146"/>
+        <source>Filesystem is prohibited by this distro. Consider selecting another one.</source>
+        <comment>@info</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/gui/PartitionDialogHelpers.cpp" line="150"/>
+        <source>Filesystem is prohibited for use on this mountpoint. Consider selecting a different filesystem or mountpoint.</source>
+        <comment>@info</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>CreatePartitionJob</name>
     <message>
@@ -1322,7 +1423,13 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@info</comment>
       <translation>L'instal·lador no ha pogut crear la partició en el disc '%1'.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/CreatePartitionJob.cpp" line="274"/>
+        <source>The installer failed to create partition on disk &apos;%1&apos;.</source>
+        <comment>@info</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>CreatePartitionTableDialog</name>
     <message>
@@ -1439,7 +1546,12 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <source>The installer failed to create a volume group named '%1'.</source>
       <translation>L'instal·lador no ha pogut crear un grup de volums anomenat "%1".</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/CreateVolumeGroupJob.cpp" line="51"/>
+        <source>The installer failed to create a volume group named &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>DeactivateVolumeGroupJob</name>
     <message>
@@ -1550,7 +1662,13 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@error</comment>
       <translation>No s'ha pogut obrir %1</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/dracutlukscfg/DracutLuksCfgJob.cpp" line="121"/>
+        <source>Skipping writing LUKS configuration for Dracut: &quot;/&quot; partition is not encrypted</source>
+        <comment>@info</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>DummyCppJob</name>
     <message>
@@ -1823,7 +1941,19 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@info, %1 is product name with version</comment>
       <translation>&lt;h1&gt;La instal·lació ha fallat&lt;/h1&gt;&lt;br/&gt;No s'ha instal·lat %1 en l'ordinador.&lt;br/&gt;El missatge d'error ha estat el següent: %2.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/finished/FinishedPage.cpp" line="86"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;When this box is checked, your system will restart immediately when you click on &lt;span style=&quot;font-style:italic;&quot;&gt;Done&lt;/span&gt; or close the setup program.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <comment>@tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/finished/FinishedPage.cpp" line="102"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;When this box is checked, your system will restart immediately when you click on &lt;span style=&quot;font-style:italic;&quot;&gt;Done&lt;/span&gt; or close the installer.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <comment>@tooltip</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>FinishedQmlViewStep</name>
     <message>
@@ -1873,7 +2003,12 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <source>The installer failed to format partition %1 on disk '%2'.</source>
       <translation>L'instal·lador no ha pogut formatar la partició %1 del disc '%2'.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/FormatPartitionJob.cpp" line="73"/>
+        <source>The installer failed to format partition %1 on disk &apos;%2&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>GeneralRequirements</name>
     <message>
@@ -2277,7 +2412,38 @@ L'instal·lador es tancarà i tots els canvis es perdran.</translation>
       <comment>@tooltip</comment>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/license/LicenseWidget.cpp" line="117"/>
+        <source>&lt;strong&gt;%1 graphics driver&lt;/strong&gt;&lt;br/&gt;&lt;font color=&quot;Grey&quot;&gt;by %2&lt;/font&gt;</source>
+        <comment>@label, %1 is product name, %2 is product vendor</comment>
+        <extracomment>%1 is usually a vendor name, example: Nvidia graphics driver</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/license/LicenseWidget.cpp" line="124"/>
+        <source>&lt;strong&gt;%1 browser plugin&lt;/strong&gt;&lt;br/&gt;&lt;font color=&quot;Grey&quot;&gt;by %2&lt;/font&gt;</source>
+        <comment>@label, %1 is product name, %2 is product vendor</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/license/LicenseWidget.cpp" line="131"/>
+        <source>&lt;strong&gt;%1 codec&lt;/strong&gt;&lt;br/&gt;&lt;font color=&quot;Grey&quot;&gt;by %2&lt;/font&gt;</source>
+        <comment>@label, %1 is product name, %2 is product vendor</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/license/LicenseWidget.cpp" line="138"/>
+        <source>&lt;strong&gt;%1 package&lt;/strong&gt;&lt;br/&gt;&lt;font color=&quot;Grey&quot;&gt;by %2&lt;/font&gt;</source>
+        <comment>@label, %1 is product name, %2 is product vendor</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/license/LicenseWidget.cpp" line="145"/>
+        <source>&lt;strong&gt;%1&lt;/strong&gt;&lt;br/&gt;&lt;font color=&quot;Grey&quot;&gt;by %2&lt;/font&gt;</source>
+        <comment>@label, %1 is product name, %2 is product vendor</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>LocalePage</name>
     <message>
@@ -2918,7 +3084,12 @@ per a desplaçar-s'hi i useu els botons +/- per a ampliar-lo o reduir-lo, o bé 
       <source>Unknown error</source>
       <translation>S'ha produït un error desconegut</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/users/CheckPWQuality.cpp" line="197"/>
+        <source>Memory allocation error when setting &apos;%1&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>PackageChooserPage</name>
     <message>
@@ -3457,7 +3628,32 @@ per a desplaçar-s'hi i useu els botons +/- per a ampliar-lo o reduir-lo, o bé 
       <source>There are no partitions to install on.</source>
       <translation>No hi ha particions per a fer-hi una instal·lació.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="877"/>
+        <source>Filesystem conflicts found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="878"/>
+        <source>The chosen manual partitioning layout does not comply with the filesystem restrictions set by the distro. The following issues were found:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="888"/>
+        <source>The %1 directory uses filesystem %2, but this distro only allows the following filesystems: %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="896"/>
+        <source>The %1 directory uses filesystem %2, but the %3 directory must use one of the following filesystems: %4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="905"/>
+        <source>You can continue without setting up filesystems properly, but your system may fail to start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>PlasmaLnfJob</name>
     <message>
@@ -3705,7 +3901,12 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>The installer failed to remove a volume group named '%1'.</source>
       <translation>L'instal·lador no ha pogut eliminar un grup de volums anomenat "%1".</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/RemoveVolumeGroupJob.cpp" line="46"/>
+        <source>The installer failed to remove a volume group named &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>Requirements</name>
     <message>
@@ -3834,7 +4035,12 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>The installer failed to resize partition %1 on disk '%2'.</source>
       <translation>L'instal·lador no ha pogut canviar la mida de la partició %1 del disc %2.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/ResizePartitionJob.cpp" line="70"/>
+        <source>The installer failed to resize partition %1 on disk &apos;%2&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ResizeVolumeGroupDialog</name>
     <message>
@@ -3869,7 +4075,12 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>The installer failed to resize a volume group named '%1'.</source>
       <translation>L'instal·lador no ha pogut canviar la mida del grup de volums anomenat "%1".</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/partition/jobs/ResizeVolumeGroupJob.cpp" line="58"/>
+        <source>The installer failed to resize a volume group named &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ResultsListWidget</name>
     <message>
@@ -3877,7 +4088,12 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>Checking requirements again in a few seconds ...</source>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/welcome/checker/ResultsListWidget.cpp" line="47"/>
+        <source>Checking requirements again in a few seconds…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>ScanningDialog</name>
     <message>
@@ -4388,7 +4604,17 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>By selecting this you will regularly send information about your &lt;b&gt;user&lt;/b&gt; installation, hardware, applications and application usage patterns, to %1.</source>
       <translation>Si seleccioneu això, enviareu informació regularment de la vostra instal·lació d'&lt;b&gt;usuari&lt;/b&gt;, del maquinari i de les aplicacions i dels patrons d'ús d'aplicacions en %1.</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/tracking/page_trackingstep.ui" line="76"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Click here to send &lt;span style=&quot; font-weight:600;&quot;&gt;no information at all&lt;/span&gt; about your installation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/tracking/page_trackingstep.ui" line="275"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;placeholder&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#2980b9;&quot;&gt;Click here for more information about user feedback&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>TrackingViewStep</name>
     <message>
@@ -4978,7 +5204,17 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>Please select an option for your install, or use the default: LibreOffice included.</source>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/packagechooserq/packagechooserq.qml" line="108"/>
+        <source>If you don&apos;t want to install an office suite, just select No Office Suite. You can always add one (or more) later on your installed system as the need arrives.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/packagechooserq/packagechooserq.qml" line="172"/>
+        <source>Create a minimal Desktop install, remove all extra applications and decide later on what you would like to add to your system. Examples of what won&apos;t be on such an install, there will be no Office Suite, no media players, no image viewer or print support.  It will be just a desktop, file browser, package manager, text editor and simple web-browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>packagechooserq-qt6</name>
     <message>
@@ -5017,7 +5253,17 @@ La configuració pot continuar, però és possible que algunes característiques
       <source>Please select an option for your install, or use the default: LibreOffice included.</source>
       <translation type="unfinished"/>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/packagechooserq/packagechooserq-qt6.qml" line="108"/>
+        <source>If you don&apos;t want to install an office suite, just select No Office Suite. You can always add one (or more) later on your installed system as the need arrives.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/modules/packagechooserq/packagechooserq-qt6.qml" line="172"/>
+        <source>Create a minimal Desktop install, remove all extra applications and decide later on what you would like to add to your system. Examples of what won&apos;t be on such an install, there will be no Office Suite, no media players, no image viewer or print support.  It will be just a desktop, file browser, package manager, text editor and simple web-browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>release_notes</name>
     <message>
@@ -5350,7 +5596,13 @@ The vertical scrollbar is adjustable, current width set to 10.</source>
       <source>Donate</source>
       <translation>Feu un donatiu</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/welcomeq/welcomeq.qml" line="38"/>
+        <source>&lt;h3&gt;Welcome to the %1 &lt;quote&gt;%2&lt;/quote&gt; installer&lt;/h3&gt;
+            &lt;p&gt;This program will ask you some questions and set up a Linux distribution on your computer.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>welcomeq-qt6</name>
     <message>
@@ -5380,7 +5632,13 @@ The vertical scrollbar is adjustable, current width set to 10.</source>
       <source>Donate</source>
       <translation>Feu un donatiu</translation>
     </message>
-  </context>
+      <message>
+        <location filename="../src/modules/welcomeq/welcomeq-qt6.qml" line="38"/>
+        <source>&lt;h3&gt;Welcome to the %1 &lt;quote&gt;%2&lt;/quote&gt; installer&lt;/h3&gt;
+            &lt;p&gt;This program will ask you some questions and set up a Linux distribution on your computer.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
   <context>
     <name>DistributionPage</name>
     <message>
@@ -5412,4 +5670,18 @@ The vertical scrollbar is adjustable, current width set to 10.</source>
       <translation type="unfinished"/>
     </message>
   </context>
+<context>
+    <name>LoginManagerInterface</name>
+    <message>
+        <location filename="../src/libcalamares/JobQueue.cpp" line="282"/>
+        <source>Calamares</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/libcalamares/JobQueue.cpp" line="282"/>
+        <source>Installation in progress</source>
+        <comment>@status</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

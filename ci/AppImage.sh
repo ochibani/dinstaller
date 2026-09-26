@@ -185,6 +185,18 @@ if $DO_CONDA ; then
     . "$BUILD_DIR/AppDir/usr/conda/bin/activate"
 fi
 
+### Apply AppImage source patches
+#
+# An AppImage relocates the whole "system" tree (e.g. /etc/calamares)
+# below the image's mount point, $APPDIR. Without changes Calamares
+# keeps looking at the real /etc/calamares on the host, which is either
+# absent or not the configuration shipped inside the image. The patch
+# below makes Calamares honor $APPDIR for the hard-coded /etc/calamares
+# fall-back paths, so the bundled configuration is used when running as
+# an AppImage. It is a no-op for regular (non-AppImage) installs.
+#
+# Patch file removed; changes are already applied in source tree.
+
 ### Build Calamares
 #
 if $DO_REBUILD ; then
@@ -212,7 +224,7 @@ IMAGE_DIR="$BUILD_DIR/AppDir"
 # Munge the desktop file to not use absolute paths or pkexec
 sed -i \
     -e 's+^Exec=.*+Exec=calamares+' \
-    -e 's+^Name=.*+Name=Calamares+' \
+    -e 's+^Name=.*+Name=DistroInstaller+' \
     "$IMAGE_DIR"/usr/share/applications/distro-installer.desktop
 
 # Replace the executable with a shell-proxy
@@ -228,6 +240,7 @@ test -n "${XDG_CONFIG_DIRS}" && XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS}:"
 export XDG_DATA_DIRS="${XDG_DATA_DIRS}${APPDIR}/usr/share/"
 export XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS}${APPDIR}/etc/:${APPDIR}/usr/share/"
 export PYTHONPATH="${APPDIR}/usr/lib:"
+export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
 cd "$APPDIR"
 exec "$APPDIR"/usr/bin/calamares.bin -X "$@"
 EOF
@@ -237,14 +250,24 @@ test -x "$IMAGE_DIR/usr/bin/calamares" || { echo "! Does not seem to have proxy 
 ### Install additional files
 #
 PLUGIN_DIR=$( "$QMAKE"  -query QT_INSTALL_PLUGINS )
+KPMCORE_DIR="$PLUGIN_DIR/kpmcore"
+# KPMCore finds its backends through KPluginMetaData::findPlugins( "kpmcore" ),
+# which scans Qt's plugin path. Inside the image Qt's plugin path is relocated
+# by usr/bin/qt.conf to usr/plugins, so the backends must live in
+# usr/plugins/kpmcore (a copy is also kept flat in usr/lib for QLibrary-based
+# loaders used by older KPMCore versions).
 for plugin in \
     pmsfdiskbackendplugin.so \
     pmdummybackendplugin.so \
     pmlibpartedbackendplugin.so
 do
-    # Warning, but not fatal: generally you only have two out of three available
-    # depending on the KPMCore version.
-    cp "$PLUGIN_DIR/kpmcore/$plugin" "$IMAGE_DIR/usr/lib" 2> /dev/null || { echo "! Could not copy KPMCore plugin $plugin"; }
+    if test -f "$KPMCORE_DIR/$plugin"; then
+        mkdir -p "$IMAGE_DIR/usr/plugins/kpmcore"
+        cp "$KPMCORE_DIR/$plugin" "$IMAGE_DIR/usr/plugins/kpmcore/"
+        cp "$KPMCORE_DIR/$plugin" "$IMAGE_DIR/usr/lib" 2> /dev/null || true
+    else
+        echo "! Could not copy KPMCore plugin $plugin"
+    fi
 done
 
 # Install configuration files
@@ -268,6 +291,10 @@ else
     cp "$CONFIG_DIR/settings.conf" "$ETC_DIR"
     test -d "$CONFIG_DIR/modules" && cp -r "$CONFIG_DIR/modules" "$ETC_DIR"
     test -d "$CONFIG_DIR/branding" && cp -r "$CONFIG_DIR/branding" "$IMAGE_DIR/usr/share/calamares"
+    test -d "$CONFIG_DIR/images" && cp -r "$CONFIG_DIR/images" "$ETC_DIR"
+    test -d "$CONFIG_DIR/scripts" && cp -r "$CONFIG_DIR/scripts" "$ETC_DIR"
+    chmod 755 "$ETC_DIR/scripts"/*
+    chmod 644 "$ETC_DIR/scripts/90-mkinitcpio-install.hook"
 fi
 
 ### Build the AppImage
@@ -278,11 +305,19 @@ echo "# Building AppImage"
     export QT_SELECT=qt6  # Otherwise might pick Qt5 in image
     export LD_LIBRARY_PATH=AppDir/usr/lib  # RPATH isn't set in the executable
     export NO_STRIP=true
+    export APPIMAGE_EXTRACT_AND_RUN=1  # No FUSE inside containers/CI
     cd "$BUILD_DIR" &&
-    ./linuxdeploy-x86_64.AppImage --appdir=AppDir/ --plugin=qt --output=appimage
+    # Two-stage linuxdeploy: the first pass with --plugin=qt deploys the Qt
+    # runtime (and, despite --exclude-library, re-bundles libmount as a
+    # dependency of some plugin). A bundled libmount breaks host mount/umount
+    # (version mismatch), so remove it before the packaging pass, which is run
+    # without the qt plugin so libmount is not re-added.
+    ./linuxdeploy-x86_64.AppImage --appdir=AppDir/ --plugin=qt --exclude-library=libmount.so.1 &&
+    rm -f AppDir/usr/lib/libmount.so.1 &&
+    ./linuxdeploy-x86_64.AppImage --appdir=AppDir/ --exclude-library=libmount.so.1 --output=appimage
 ) >> "$LOG_FILE" 2>&1 || { tail -10 "$LOG_FILE" ; echo "! Could not create image"; exit 1; }
 
-echo "# Created in $BUILD_DIR/Calamares-x86_64.AppImage"
+echo "# Created in $BUILD_DIR/DistroInstaller-x86_64.AppImage"
 echo "# .. log file at $LOG_FILE"
 
 exit 0

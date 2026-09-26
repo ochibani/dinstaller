@@ -51,6 +51,8 @@ void DistributionPage::setupUi()
     gridLayout->setSpacing( 16 );
 
     constexpr int COLUMNS = 3;
+    for ( int column = 0; column < COLUMNS; ++column )
+        gridLayout->setColumnStretch( column, 1 );
 
     for ( int i = 0; i < m_entries.size(); ++i )
     {
@@ -72,10 +74,12 @@ void DistributionPage::setupUi()
         }
         entry.iconLabel->setFixedSize( ICON_SIZE, ICON_SIZE );
         entry.iconLabel->setAlignment( Qt::AlignHCenter | Qt::AlignVCenter );
-        tileLayout->addWidget( entry.iconLabel );
+        tileLayout->addWidget( entry.iconLabel, 0, Qt::AlignHCenter );
 
         QHBoxLayout* rowLayout = new QHBoxLayout;
         rowLayout->setSpacing( 8 );
+
+        rowLayout->addStretch();
 
         entry.radioButton = new QRadioButton( tile );
         entry.radioButton->setText( QString() );

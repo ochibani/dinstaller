@@ -92,8 +92,14 @@ bootstrap_debian() {
 
   [[ -d $newroot ]] || die "%s is not a directory" "$newroot"
 
-  # Determine codename from DISTRO_PRETTY or default to bookworm
-  local codename="bookworm"
+  # Determine codename from DISTRO_PRETTY or default to the current
+  # Debian stable release. Using the "stable" suite name (rather than a
+  # pinned codename) means this stays correct across Debian releases and
+  # never bootstraps a stale release. In practice this fallback is only
+  # reached if the live system's os-release is missing; the bootstrap
+  # module itself reads VERSION_CODENAME and fails loudly rather than
+  # guessing.
+  local codename="stable"
 
   msg 'Bootstraping Debian %s to %s' "$codename" "$newroot"
   if ! debootstrap --include="${packages// /,}" "$codename" "$newroot" "http://deb.debian.org/debian"; then

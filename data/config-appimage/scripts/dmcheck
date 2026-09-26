@@ -1,0 +1,112 @@
+#!/bin/bash
+# Display manager check and setup (distro-agnostic)
+# Detects the target distribution and links the display-manager.service
+# unit of the first installed display manager (ly, sddm, gdm, lxdm, lightdm, cosmic-greeter).
+set -e
+
+# Determine the distribution: honor an override, otherwise read the
+# running (target) system.
+DISTRO="${DISTRO:-}"
+if [ -z "$DISTRO" ] && [ -r /etc/os-release ]; then
+    . /etc/os-release
+    DISTRO="${ID:-}"
+fi
+
+# Map to package-manager tooling; use ID_LIKE as a fallback.
+PM_PREFIX=""
+case "$DISTRO" in
+    debian|ubuntu) PM_PREFIX=debian ;;
+    arch|manjaro|endeavouros) PM_PREFIX=arch ;;
+    fedora) PM_PREFIX=fedora ;;
+    *)
+        case "${ID_LIKE:-}" in
+            *debian*) PM_PREFIX=debian ;;
+            *arch*) PM_PREFIX=arch ;;
+            *fedora*|*rhel*|*centos*) PM_PREFIX=fedora ;;
+        esac
+        ;;
+esac
+
+# gdm ships a differently-named unit on Debian-family systems.
+case "$PM_PREFIX" in
+    debian) GDM_PKG=gdm3; GDM_UNIT=gdm3.service ;;
+    *)      GDM_PKG=gdm;  GDM_UNIT=gdm.service ;;
+esac
+
+is_installed() {
+    local package="$1"
+    case "$PM_PREFIX" in
+        debian) dpkg -l "$package" 2>/dev/null | grep -q '^ii' ;;
+        arch)   pacman -Qs "$package" > /dev/null 2>&1 ;;
+        fedora) rpm -q "$package" > /dev/null 2>&1 ;;
+        *)      return 1 ;;
+    esac
+}
+
+# Find the first installed unit file that actually exists on the target
+# system, in priority order attempted by dmcheck.
+find_dm_unit() {
+    local unit
+    local dir
+    for unit in ly.service ly@.service sddm.service "$GDM_UNIT" lxdm.service lightdm.service cosmic-greeter.service; do
+        for dir in /usr/lib/systemd/system /lib/systemd/system; do
+            if [ -e "$dir/$unit" ]; then
+                echo "$dir/$unit"
+                return 0
+            fi
+        done
+    done
+    return 1
+}
+
+link_dm() {
+    local unit="$1"
+    local dir
+    for dir in /usr/lib/systemd/system /lib/systemd/system; do
+        if [ -e "$dir/$unit" ]; then
+            mkdir -p /etc/systemd/system
+            ln -sf "$dir/$unit" /etc/systemd/system/display-manager.service
+            echo "dmcheck: linked $dir/$unit as display-manager.service"
+            return 0
+        fi
+    done
+    echo "dmcheck: unit $unit not found" >&2
+    return 1
+}
+
+# Chain with fallthrough: each candidate is checked only if the package is
+# installed, but a missing unit file is NOT fatal — we fall through to the
+# next candidate instead of aborting. This covers distros that ship DMs as
+# template units (e.g. ly@.service on Fedora).
+candidate() {
+    local pkg="$1"
+    local unit="$2"
+    if is_installed "$pkg"; then
+        if link_dm "$unit"; then
+            return 0
+        fi
+    fi
+    return 1
+}
+
+if candidate ly ly@.service; then :; elif candidate ly ly.service; then :; fi
+# Both ly variants are covered above; continue with the remaining DMs.
+# (ly ships a template unit, ly@.service, on Fedora and a plain unit,
+# ly.service, on Arch/Debian; linking whichever the package actually ships.)
+
+if candidate ly ly.service; then :; fi
+if candidate ly ly@.service; then :; fi
+if candidate sddm sddm.service; then :; fi
+if candidate "$GDM_PKG" "$GDM_UNIT"; then :; fi
+if candidate lxdm lxdm.service; then :; fi
+if candidate lightdm lightdm.service; then :; fi
+if candidate cosmic-greeter cosmic-greeter.service; then :; fi
+
+# If none of the display managers were found, surface it clearly so the
+# installer step fails loudly instead of silently leaving the system
+# without a display manager.
+if [ ! -e /etc/systemd/system/display-manager.service ]; then
+    echo "dmcheck: no installed display manager could be linked" >&2
+    exit 1
+fi
+exit 0

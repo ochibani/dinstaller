@@ -7,7 +7,8 @@
       </style>
   </defs>
   <path
-      style="fill:#27ae60;fill-opacity:1;stroke:none" 
+      style="fill:currentColor;fill-opacity:1;stroke:none" 
+     class="ColorScheme-PositiveText"
     d="M 4 0 C 1.784 0 0 1.784 0 4 C 0 6.216 1.784 8 4 8 C 6.216 8 8 6.216 8 4 C 8 1.784 6.216 0 4 0 z "
       />
     <path
