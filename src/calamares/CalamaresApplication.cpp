@@ -137,7 +137,7 @@ brandingFileCandidates( bool assumeBuilddir, const QString& brandingFilename )
                 brandingPaths << ( s + brandingFilename );
             }
         }
-        brandingPaths << QDir( Calamares::appImageSysPath( CMAKE_INSTALL_FULL_SYSCONFDIR "/calamares/" ) ).absoluteFilePath( brandingFilename );
+        brandingPaths << QDir( CMAKE_INSTALL_FULL_SYSCONFDIR "/calamares/" ).absoluteFilePath( brandingFilename );
         brandingPaths << Calamares::appDataDir().absoluteFilePath( brandingFilename );
     }
 

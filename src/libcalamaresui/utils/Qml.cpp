@@ -24,7 +24,7 @@
 #include <QString>
 #include <QVariant>
 
-static QDir s_qmlModulesDir( Calamares::appImageSysPath( QString( CMAKE_INSTALL_FULL_DATADIR ) + "/qml" ) );
+static QDir s_qmlModulesDir( QString( CMAKE_INSTALL_FULL_DATADIR ) + "/qml" );
 
 namespace Calamares
 {
