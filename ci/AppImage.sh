@@ -197,6 +197,13 @@ fi
 #
 # Patch file removed; changes are already applied in source tree.
 
+# Make bootstrap_calamares path relative so it resolves against $APPDIR
+# when running inside the AppImage. The hardcoded /etc/calamares/scripts
+# prefix would fail since AppImage files live under $APPDIR.
+sed -i \
+    -e 's|"/etc/calamares/scripts/bootstrap_calamares"|"etc/calamares/scripts/bootstrap_calamares"|' \
+    "$SRC_DIR/src/modules/bootstrap/main.py"
+
 ### Build Calamares
 #
 if $DO_REBUILD ; then
