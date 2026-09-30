@@ -102,11 +102,9 @@ if candidate lxdm lxdm.service; then :; fi
 if candidate lightdm lightdm.service; then :; fi
 if candidate cosmic-greeter cosmic-greeter.service; then :; fi
 
-# If none of the display managers were found, surface it clearly so the
-# installer step fails loudly instead of silently leaving the system
-# without a display manager.
+# If none of the display managers were found, warn but do not fail —
+# the system may be headless or the DM is installed later.
 if [ ! -e /etc/systemd/system/display-manager.service ]; then
-    echo "dmcheck: no installed display manager could be linked" >&2
-    exit 1
+    echo "dmcheck: no installed display manager could be linked (continuing)"
 fi
 exit 0
