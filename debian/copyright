@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: distro-installer
 Upstream-Contact: Distro Installer Contributors <noreply@github.com>
-Source: https://github.com/ochibani/distro-installer
+Source: https://github.com/ochibani/dinstaller
 
 Files: *
 Copyright: 2020-2026 Calamares contributors and Distro Installer contributors

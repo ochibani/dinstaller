@@ -5,6 +5,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFile>
+#include <QStandardPaths>
 #include <QApplication>
 #include <QStyle>
 #include <QDir>
@@ -17,7 +18,7 @@ DistributionPage::DistributionPage( QWidget* parent )
 {
     m_entries = {
         { "arch",   "Arch Linux",   "pacman", ":/icons/arch.svg",   nullptr, nullptr, nullptr },
-        { "debian", "Debian",       "apt",    ":/icons/debian.svg", nullptr, nullptr, nullptr },
+        { "debian", "Debian",       "debootstrap", ":/icons/debian.svg", nullptr, nullptr, nullptr },
         { "fedora", "Fedora",       "dnf",    ":/icons/fedora.svg", nullptr, nullptr, nullptr }
     };
 
@@ -115,7 +116,7 @@ void DistributionPage::detectPackageManagers()
 {
     for ( auto& entry : m_entries )
     {
-        bool found = QFile::exists( QStringLiteral( "/usr/bin/%1" ).arg( entry.packageManager ) );
+        bool found = !QStandardPaths::findExecutable( entry.packageManager ).isEmpty();
         if ( entry.radioButton )
         {
             entry.radioButton->setEnabled( found );

@@ -20,7 +20,7 @@ Release:    1%{?dist}
 Summary:    Distribution-independent installer framework
 
 License:    GPL-3.0-or-later
-URL:        https://github.com/ochibani/distro-installer
+URL:        https://github.com/ochibani/dinstaller
 Source0:    %{name}-%{version}.tar.gz
 
 BuildRequires: cmake

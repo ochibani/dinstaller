@@ -26,8 +26,8 @@ Build-Depends:
  libpolkit-qt6-1-dev,
  libpwquality-dev,
  libyaml-cpp-dev
-Homepage: https://github.com/ochibani/distro-installer
-Vcs-Git: https://github.com/ochibani/distro-installer.git
+Homepage: https://github.com/ochibani/dinstaller
+Vcs-Git: https://github.com/ochibani/dinstaller.git
 
 Package: distro-installer
 Architecture: any

@@ -1,12 +1,12 @@
 # Maintainer:
 # Contributor:
 
-_pkgname="distro-installer"
+_pkgname="dinstaller"
 pkgname="$_pkgname-git"
 pkgver=3.4.0.r20.gc5c9b79
 pkgrel=1
 pkgdesc="Distribution-independent installer framework"
-url="https://github.com/ochibani/distro-installer"
+url="https://github.com/ochibani/dinstaller"
 license=("GPL-3.0-or-later")
 arch=('i686' 'x86_64')
 
