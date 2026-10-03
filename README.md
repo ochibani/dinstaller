@@ -34,9 +34,6 @@ chmod +x DistroInstaller-x86_64.AppImage
 ./DistroInstaller-x86_64.AppImage
 ```
 
-It runs on any x86-64 Linux system — no installation, no dependencies to chase. The
-bundled Python and Qt runtime travel with the image, so it does not care what your host
-has installed.
 
 ## Build it yourself
 
@@ -90,9 +87,6 @@ cd dinstaller
 sh ./ci/AppImage.sh -c data/config-appimage
 ```
 
-Use `sh` rather than executing the script directly, and keep the checkout in LF line
-endings (`git config core.autocrlf false`) so the script's patches apply cleanly.
-
 The script needs to download `linuxdeploy` and its Qt plugin on first run, so it needs
 network access.
 
@@ -129,15 +123,6 @@ or run it straight from the build directory:
 ```sh
 ./build/calamares
 ```
-
-CMake options worth knowing:
-
-| Option | Default | Meaning |
-|---|---|---|
-| `-DWITH_QT6=ON` | `OFF` | Build against Qt 6 instead of Qt 5 |
-| `-DWITH_QML=OFF` | `ON` | Disable the QML UI variants of the modules |
-| `-DWITH_PYTHON=OFF` | `ON` | Disable the Python modules API |
-| `-DWITH_PYBIND11=OFF` | `ON` | Use Boost.Python instead of the bundled pybind11 |
 
 `ci/build.sh` wraps these same steps (`cmake` + `ninja` + `ninja install`) and can take
 its CMake flags from `CMAKE_ARGS` or from a workflow name:
