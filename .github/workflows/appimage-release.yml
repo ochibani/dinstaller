@@ -16,6 +16,10 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates
+          # The workspace is owned by the host user, so git refuses to read
+          # the checkout until it is marked as safe.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/.git"
 
       - name: Checkout
         uses: actions/checkout@v4
