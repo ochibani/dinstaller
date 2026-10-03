@@ -1,0 +1,49 @@
+name: AppImage release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    container:
+      image: debian:trixie
+    steps:
+      - name: Install git for checkout
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install tooling and build dependencies
+        run: |
+          apt-get install -y --no-install-recommends \
+            git curl file jq zstd \
+            build-essential g++ cmake ninja-build pkg-config \
+            qt6-base-dev qt6-svg-dev libqt6svg6 qt6-svg-plugins qt6-tools-dev qt6-declarative-dev \
+            libkpmcore-dev libyaml-cpp-dev extra-cmake-modules \
+            libkf6coreaddons-dev libkf6i18n-dev libkf6widgetsaddons-dev \
+            libboost-python-dev libpolkit-qt6-1-dev libparted-dev \
+            libpwquality-dev libcryptsetup-dev libpam0g-dev python3-dev
+
+      - name: Build AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          # The repository stores text files as LF; keep checkouts LF so the
+          # AppImage patch in ci/AppImage.sh applies cleanly.
+          git config core.autocrlf false
+          qmake6 -query QT_VERSION
+          sh ./ci/AppImage.sh -c data/config-appimage
+          ls -la build-AppImage/DistroInstaller-x86_64.AppImage
+
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build-AppImage/DistroInstaller-x86_64.AppImage
