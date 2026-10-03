@@ -43,6 +43,9 @@ using ProcessResult = Calamares::ProcessResult;
  * the output() signal to receive each line (including trailing newline!).
  *
  * Processes are always run with LC_ALL and LANG set to "C".
+ * PYTHONHOME, PYTHONPATH and PYTHONSTARTUP are removed, so that
+ * e.g. AppImage settings for the embedded interpreter do not
+ * leak into the process (which may run in the target system).
  */
 class DLLEXPORT Runner : public QObject
 {

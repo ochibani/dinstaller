@@ -2,66 +2,160 @@
      SPDX-License-Identifier: CC0-1.0
 -->
 
-# Calamares: Distribution-Independent Installer Framework
----------
+# Distro Installer
 
-[![Current issue](https://img.shields.io/badge/issue-in_progress-FE9B48)](https://github.com/calamares/calamares/labels/hacking%3A%20in-progress)
-[![GitHub release](https://img.shields.io/github/release/calamares/calamares.svg)](https://github.com/calamares/calamares/releases)
-[![GitHub Build Status](https://img.shields.io/github/actions/workflow/status/calamares/calamares/push.yml)](https://github.com/calamares/calamares/actions?query=workflow%3Aci)
-[![GitHub license](https://img.shields.io/badge/license-Multiple-green)](https://github.com/calamares/calamares/tree/calamares/LICENSES)
+![Distro Installer screenshot](screenshot.png)
 
+**Dinstaller**, or **Distro Installer**, is a vibe-coded,
+[Calamares](https://codeberg.org/Calamares/calamares)-based installer to help you install
+your favorite Linux distribution.
 
-| [Report a Bug](https://github.com/calamares/calamares/issues/new) | [Translate](https://app.transifex.com/calamares/calamares/) | [Contribute](CONTRIBUTING.md) | [Chat on Matrix: #calamares:kde.org](https://webchat.kde.org/#/room/%23calamares:kde.org) | [Wiki](https://github.com/calamares/calamares/wiki) |
-|:--:|:--:|:--:|:--:|:--:|
+Most distro installers are hard-forked from each other and only ever install the distro
+they were written for. Dinstaller takes the opposite approach: one installer, several
+distributions. It looks at what the running system actually provides — `pacman` and
+`dnf`, `debootstrap` and `apt` — and only offers the distributions it can genuinely
+install, so you are never greeted by a target that fails halfway through.
 
+## Supported Distributions
 
-> Calamares is a distribution-independent system installer, with an advanced partitioning
-> feature for both manual and automated partitioning operations. Calamares is designed to
-> be customizable by distribution maintainers without the need for cumbersome patching,
-> thanks to third-party branding and external modules support.
+| Distribution | Requirements checked |
+|---|---|
+| Arch | `pacman` |
+| Debian | `debootstrap` + apt sources + `VERSION_CODENAME` |
+| Fedora | `dnf` + `yum.repos.d` |
 
-## Target Audience
+## Download
 
-Calamares is a Linux installer; users who install Linux on a computer will hopefully
-use it just **once**, to install their Linux distribution. Calamares is not
-a "ready to use" application: distributions apply a huge amount of customization
-and configuration to Calamares, and the target audience for this repository
-is those distributions, and the people who make those Linux distros.
+Grab the latest AppImage from the
+[releases page](https://github.com/ochibani/dinstaller/releases):
 
-Calamares has some [generic user documentation](https://calamares.io/docs/users-guide/)
-for end-users, but most of what we have is for distro developers.
-
-## Getting Calamares
-
-Clone Calamares from GitHub. The default branch is called *calamares*.
-
-```
-git clone https://github.com/calamares/calamares.git
+```sh
+chmod +x DistroInstaller-x86_64.AppImage
+./DistroInstaller-x86_64.AppImage
 ```
 
-Calamares is a KDE-Frameworks and Qt-based, C++17, CMake-built application.
-The dependencies are explained in [CONTRIBUTING.md](CONTRIBUTING.md).
+It runs on any x86-64 Linux system — no installation, no dependencies to chase. The
+bundled Python and Qt runtime travel with the image, so it does not care what your host
+has installed.
 
-## Contributing to Calamares
+## Build it yourself
 
-Calamares welcomes PRs. New issues are welcome, too.
-There are both the Calamares **core** repository (this one)
-and an **extensions** repository ([Calamares extensions](https://github.com/calamares/calamares-extensions)).
+Dinstaller is a Qt 6 / KDE Frameworks 6 C++ application with Python modules, built with
+CMake. `ci/AppImage.sh` does everything: it configures CMake, builds and installs into an
+AppDir, bundles the Python standard library, then packages the result with linuxdeploy.
 
-Contributions to code, modules, documentation, the wiki, and the website are all welcome.
-There is more information in the [CONTRIBUTING.md](CONTRIBUTING.md) file.
+### Dependencies
 
-## Join the Conversation
+#### Debian / Ubuntu
 
-GitHub Issues are **one** place for discussing Calamares if there are concrete
-problems or a new feature to discuss.
-Issues are not a help channel.
-Visit Matrix for help with configuration or compilation.
+```sh
+sudo apt-get install -y --no-install-recommends \
+    git curl file jq zstd \
+    build-essential g++ cmake ninja-build pkg-config \
+    qt6-base-dev qt6-svg-dev libqt6svg6 qt6-svg-plugins qt6-tools-dev qt6-declarative-dev \
+    libkpmcore-dev libyaml-cpp-dev extra-cmake-modules \
+    libkf6coreaddons-dev libkf6i18n-dev libkf6widgetsaddons-dev \
+    libboost-python-dev libpolkit-qt6-1-dev libparted-dev \
+    libpwquality-dev libcryptsetup-dev libpam0g-dev python3-dev
+```
 
-Regular Calamares development chit-chat happens in a [Matrix](https://matrix.org/)
-room, `#calamares:kde.org`. Responsiveness is best during the day
-in Europe, but feel free to idle.
-Matrix is persistent, and we'll see your message eventually.
+#### Arch
 
-* [![Join us on Matrix](https://img.shields.io/badge/Matrix-%23calamares:kde.org-blue)](https://webchat.kde.org/#/room/%23calamares:kde.org) (needs a Matrix account)
+```sh
+sudo pacman -S --needed base-devel cmake ninja git \
+    extra-cmake-modules qt6-base qt6-svg qt6-declarative qt6-tools qt6-translations \
+    kcoreaddons kpmcore libpwquality yaml-cpp boost python
+```
 
+#### Fedora
+
+```sh
+sudo dnf install -y \
+    git gcc-c++ cmake ninja-build make gettext \
+    qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist \
+    extra-cmake-modules kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwidgetsaddons-devel \
+    kpmcore-devel libpwquality-devel parted-devel yaml-cpp-devel python3-devel
+```
+
+`KPMCore`, `libpwquality` and `Boost.Python` are only needed by the modules that use
+them — CMake reports what is missing at configure time.
+
+### Build
+
+If you just want the AppImage, one command does everything:
+
+```sh
+git clone https://github.com/ochibani/dinstaller.git
+cd dinstaller
+sh ./ci/AppImage.sh -c data/config-appimage
+```
+
+Use `sh` rather than executing the script directly, and keep the checkout in LF line
+endings (`git config core.autocrlf false`) so the script's patches apply cleanly.
+
+The script needs to download `linuxdeploy` and its Qt plugin on first run, so it needs
+network access.
+
+The result lands in `build-AppImage/DistroInstaller-x86_64.AppImage`. The full build log
+is written to `build-AppImage/AppImage.log`.
+
+Useful flags for `ci/AppImage.sh`:
+
+| Flag | Meaning |
+|---|---|
+| `-c <dir>` | Use the configuration and branding in `<dir>` (`data/config-appimage` for the shipped look) |
+| `-T <dir>` | Directory holding the pre-downloaded `linuxdeploy` tools |
+| `-C <args>` | Extra arguments passed through to CMake |
+| `-s` | Skip the CMake build and reuse the existing AppDir |
+| `-p` | Bundle a fully independent Conda Python instead of the host standard library |
+
+### Build with CMake directly
+
+For hacking on the code, plain CMake is more convenient than the packaging script:
+
+```sh
+cmake -S . -B build -G Ninja -DWITH_QT6=ON -DCMAKE_BUILD_TYPE=Debug
+ninja -C build
+```
+
+Then either install it:
+
+```sh
+ninja -C build install     # add DESTDIR=<dir> to install into a staging tree
+```
+
+or run it straight from the build directory:
+
+```sh
+./build/calamares
+```
+
+CMake options worth knowing:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `-DWITH_QT6=ON` | `OFF` | Build against Qt 6 instead of Qt 5 |
+| `-DWITH_QML=OFF` | `ON` | Disable the QML UI variants of the modules |
+| `-DWITH_PYTHON=OFF` | `ON` | Disable the Python modules API |
+| `-DWITH_PYBIND11=OFF` | `ON` | Use Boost.Python instead of the bundled pybind11 |
+
+`ci/build.sh` wraps these same steps (`cmake` + `ninja` + `ninja install`) and can take
+its CMake flags from `CMAKE_ARGS` or from a workflow name:
+
+```sh
+CMAKE_ARGS="-DWITH_QT6=ON" sh ./ci/build.sh
+```
+
+## Live ISO
+
+You can build a custom [Arch](https://archlinux.org)-based live ISO image from
+[dlive](https://github.com/ochibani/dlive).
+
+## Credits
+
+Dinstaller stands on the shoulders of [Calamares](https://codeberg.org/Calamares/calamares),
+the distribution-independent installer framework, and of the many distributions whose
+installers and packaging work make a shared installer possible in the first place.
+
+Licensing follows upstream Calamares: individual files carry their own SPDX identifiers
+(see `LICENSES/`).

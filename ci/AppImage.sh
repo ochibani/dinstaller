@@ -51,6 +51,10 @@
 # re-packaging the image with different configuration. Option --with-python
 # adds the Conda Python packaging ecosystem to the AppImage, which will make
 # it **more** portable by disconnecting from the system Python libraries.
+# Even without it, the image bundles the build machine's Python standard
+# library (the launcher then sets PYTHONHOME) so the embedded interpreter
+# does not depend on the host's Python. Use --with-python for a fully
+# independent (Conda) Python.
 #
 # The build process for AppImage proceeds in a directory build-AppImage
 # that is created in the current directory.
@@ -224,6 +228,48 @@ echo "# Running make install ..."
     DESTDIR="../AppDir" cmake --build . --target install 
 ) >> "$LOG_FILE" 2>&1 || { tail -10 "$LOG_FILE" ; echo "! Could not run make install"; exit 1; }
 
+### Bundle the Python standard library
+#
+# Calamares links to the Python of the build machine (for the Python job
+# modules). linuxdeploy copies libpython into the image, but not the
+# standard library belonging to it; on a host with a different Python
+# (different version, or a lib/ vs lib64/ layout, e.g. Fedora) the
+# embedded interpreter then fails with "Could not find platform
+# independent libraries" and "Failed to import encodings module".
+#
+# Copy the standard library into the image and point PYTHONHOME at it
+# (see the launcher proxy below) to disconnect the interpreter from the
+# host Python. Use --with-python instead for a fully independent
+# (Conda) Python.
+#
+if $DO_CONDA ; then
+    echo "# Using Conda Python, not bundling the host standard library"
+else
+    PYVER=$( python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2> /dev/null )
+    PY_PREFIX=$( python3 -c 'import sys; print(sys.prefix)' 2> /dev/null )
+    PYLIBDIR=""
+    if test -n "$PYVER" -a -d "$PY_PREFIX/lib/python$PYVER" ; then
+        PYLIBDIR="lib"
+    elif test -n "$PYVER" -a -d "$PY_PREFIX/lib64/python$PYVER" ; then
+        PYLIBDIR="lib64"
+    fi
+    if test -n "$PYLIBDIR" ; then
+        PYHOME_DIR="$BUILD_DIR/AppDir/usr/python-home"
+        echo "# Bundling Python $PYVER standard library from $PY_PREFIX/$PYLIBDIR"
+        mkdir -p "$PYHOME_DIR/$PYLIBDIR" || { echo "! Could not create $PYHOME_DIR"; exit 1; }
+        cp -r "$PY_PREFIX/$PYLIBDIR/python$PYVER" "$PYHOME_DIR/$PYLIBDIR/" || { echo "! Could not copy the Python standard library"; exit 1; }
+        # Trim parts not needed by (Calamares) job modules
+        rm -rf "$PYHOME_DIR/$PYLIBDIR/python$PYVER"/test \
+            "$PYHOME_DIR/$PYLIBDIR/python$PYVER"/idlelib \
+            "$PYHOME_DIR/$PYLIBDIR/python$PYVER"/tkinter \
+            "$PYHOME_DIR/$PYLIBDIR/python$PYVER"/turtledemo
+        find "$PYHOME_DIR/$PYLIBDIR/python$PYVER" -name __pycache__ -type d -prune -exec rm -rf {} +
+    else
+        echo "! Could not find a Python standard library to bundle"
+        echo ".. the resulting image may not run on machines with a different Python"
+    fi
+fi
+
 ### Modify installation
 #
 IMAGE_DIR="$BUILD_DIR/AppDir"
@@ -248,6 +294,8 @@ export XDG_DATA_DIRS="${XDG_DATA_DIRS}${APPDIR}/usr/share/"
 export XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS}${APPDIR}/etc/:${APPDIR}/usr/share/"
 export PYTHONPATH="${APPDIR}/usr/lib:"
 export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
+# Use the Python standard library bundled in this image, if present
+test -d "${APPDIR}/usr/python-home" && export PYTHONHOME="${APPDIR}/usr/python-home"
 cd "$APPDIR"
 exec "$APPDIR"/usr/bin/calamares.bin -X "$@"
 EOF
@@ -303,6 +351,11 @@ else
     chmod 755 "$ETC_DIR/scripts"/*
     chmod 644 "$ETC_DIR/scripts/90-mkinitcpio-install.hook"
 fi
+
+ICON_SRC="$SRC_DIR/data/config-appimage/branding/dinstaller/squid.png"
+test -f "$ICON_SRC" || { echo "! Missing AppImage icon $ICON_SRC"; exit 1; }
+rm -f "$IMAGE_DIR"/usr/share/icons/hicolor/scalable/apps/distro-installer.svg
+install -Dm644 "$ICON_SRC" "$IMAGE_DIR/usr/share/icons/hicolor/256x256/apps/distro-installer.png"
 
 ### Build the AppImage
 #

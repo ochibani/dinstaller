@@ -136,6 +136,13 @@ Calamares::Utils::Runner::run()
             env.remove( "TMP" );
             env.remove( "TMPDIR" );
         }
+        // An AppImage sets PYTHONHOME / PYTHONPATH for its own embedded
+        // interpreter; do not leak those into child processes, particularly
+        // chroot(8) into the target system where they would break the
+        // target's Python.
+        env.remove( "PYTHONHOME" );
+        env.remove( "PYTHONPATH" );
+        env.remove( "PYTHONSTARTUP" );
         process.setProcessEnvironment( env );
     }
     process.setProcessChannelMode( QProcess::MergedChannels );

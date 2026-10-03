@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QStyle>
 #include <QDir>
+#include <QLoggingCategory>
 
 static constexpr int ICON_SIZE = 48;
 
@@ -16,14 +17,48 @@ DistributionPage::DistributionPage( QWidget* parent )
     : QWidget( parent )
     , m_buttonGroup( new QButtonGroup( this ) )
 {
+    /* The requirements below are what each distro's bootstrap actually invokes
+     * on the live system, plus the host files the install steps copy from.
+     * A tile is enabled only when every requirement is satisfied, so we never
+     * offer a distribution whose install is known to fail. */
     m_entries = {
-        { "arch",   "Arch Linux",   "pacman", ":/icons/arch.svg",   nullptr, nullptr, nullptr },
-        { "debian", "Debian",       "debootstrap", ":/icons/debian.svg", nullptr, nullptr, nullptr },
-        { "fedora", "Fedora",       "dnf",    ":/icons/fedora.svg", nullptr, nullptr, nullptr }
+        { "arch",
+          "Arch Linux",
+          QStringList{ "pacman" }, /* invoked by scripts/bootstrap_calamares */
+          QList< QStringList >{},
+          QStringList{},
+          ":/icons/arch.svg",
+          nullptr,
+          nullptr,
+          nullptr,
+          nullptr },
+        { "debian",
+          "Debian",
+          QStringList{ "debootstrap" }, /* invoked by bootstrap/main.py */
+          /* initialize_package_manager copies /etc/apt/sources.list, but
+           * releases from bookworm on use the deb822 format under
+           * sources.list.d instead, so either location satisfies it. */
+          QList< QStringList >{ QStringList{ "/etc/apt/sources.list", "/etc/apt/sources.list.d" } },
+          QStringList{ "VERSION_CODENAME" }, /* aborts bootstrap at main.py:91 if absent */
+          ":/icons/debian.svg",
+          nullptr,
+          nullptr,
+          nullptr,
+          nullptr },
+        { "fedora",
+          "Fedora",
+          QStringList{ "dnf" }, /* invoked by bootstrap/main.py */
+          QList< QStringList >{ QStringList{ "/etc/yum.repos.d" } }, /* copied by initialize_package_manager */
+          QStringList{},
+          ":/icons/fedora.svg",
+          nullptr,
+          nullptr,
+          nullptr,
+          nullptr }
     };
 
     setupUi();
-    detectPackageManagers();
+    detectRequirements();
     autoSelectFirstAvailable();
 
     CALAMARES_RETRANSLATE_SLOT( &DistributionPage::retranslate );
@@ -61,6 +96,7 @@ void DistributionPage::setupUi()
 
         QWidget* tile = new QWidget( this );
         tile->setCursor( Qt::PointingHandCursor );
+        entry.tile = tile;
 
         QVBoxLayout* tileLayout = new QVBoxLayout( tile );
         tileLayout->setContentsMargins( 12, 12, 12, 12 );
@@ -112,15 +148,93 @@ void DistributionPage::setupUi()
     setLayout( mainLayout );
 }
 
-void DistributionPage::detectPackageManagers()
+/* Reads the live system's /etc/os-release and returns the trimmed value of
+ * @p key, or an empty string if the key is absent or has no value. Mirrors
+ * the parsing bootstrap/main.py does before choosing a release. */
+static QString
+osReleaseValue( const QString& key )
+{
+    QFile osRelease( QStringLiteral( "/etc/os-release" ) );
+    if ( !osRelease.open( QIODevice::ReadOnly | QIODevice::Text ) )
+    {
+        return QString();
+    }
+
+    const QString prefix = key + QLatin1Char( '=' );
+    for ( const QByteArray& rawLine : osRelease.readAll().split( '\n' ) )
+    {
+        const QString line = QString::fromUtf8( rawLine ).trimmed();
+        if ( line.startsWith( prefix ) )
+        {
+            QString value = line.mid( prefix.size() ).trimmed();
+            value.remove( '"' );
+            value.remove( '\'' );
+            return value;
+        }
+    }
+    return QString();
+}
+
+void DistributionPage::detectRequirements()
 {
     for ( auto& entry : m_entries )
     {
-        bool found = !QStandardPaths::findExecutable( entry.packageManager ).isEmpty();
+        QStringList missing;
+
+        for ( const QString& executable : entry.requiredExecutables )
+        {
+            if ( QStandardPaths::findExecutable( executable ).isEmpty() )
+            {
+                missing.append( executable );
+            }
+        }
+
+        /* Every group must have at least one existing path; a group lists
+         * alternative layouts, not a set of files all needed at once. */
+        for ( const QStringList& alternatives : entry.requiredPaths )
+        {
+            bool anyFound = false;
+            for ( const QString& path : alternatives )
+            {
+                if ( QFile::exists( path ) )
+                {
+                    anyFound = true;
+                    break;
+                }
+            }
+            if ( !anyFound )
+            {
+                missing.append( alternatives.join( QStringLiteral( " or " ) ) );
+            }
+        }
+
+        for ( const QString& key : entry.requiredOsReleaseKeys )
+        {
+            if ( osReleaseValue( key ).isEmpty() )
+            {
+                missing.append( QStringLiteral( "os-release:%1" ).arg( key ) );
+            }
+        }
+
+        const bool met = missing.isEmpty();
+
+        /* Disable the whole tile, not just the radio button, so an
+         * unavailable distribution cannot be clicked at all. */
+        if ( entry.tile )
+        {
+            entry.tile->setEnabled( met );
+        }
         if ( entry.radioButton )
         {
-            entry.radioButton->setEnabled( found );
-            entry.iconLabel->setEnabled( found );
+            entry.radioButton->setEnabled( met );
+            entry.iconLabel->setEnabled( met );
+        }
+
+        cDebug() << "Distribution" << entry.id << "requirements"
+                  << ( met ? QStringLiteral( "met" ) : QStringLiteral( "not met" ) );
+        if ( !met )
+        {
+            cDebug() << "Distribution" << entry.id << "missing:" << missing.join( QStringLiteral( ", " ) );
         }
     }
 }
