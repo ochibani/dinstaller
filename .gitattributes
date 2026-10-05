@@ -1,3 +1,8 @@
+# Normalize every text file to LF in the repository and in the working
+# tree. Git detects binary files itself (PNG, GIF, QM, PYC ...) and
+# leaves them untouched.
+* text=auto
+
 # Shell scripts and pacman hooks deployed into the live chroot must use LF
 # line endings. CRLF in a shebang (#!...\r) breaks bash with
 # "/bin/bash: -: invalid option", which previously prevented the
