@@ -46,11 +46,32 @@ def line_cb(line):
         status_update_time = time.time()
 
 
+def host_environment():
+    """Environment for commands that run on the live system.
+
+    When Calamares is packaged as an AppImage its launcher puts the bundled
+    libraries on LD_LIBRARY_PATH and PYTHONPATH so that Calamares itself can
+    find them. Those host tools (dnf, debootstrap, pacstrap) must not inherit
+    that: an AppImage built against newer libraries than the live ISO carries
+    makes them fail, for example dnf dying on an undefined ngtcp2 symbol from
+    the bundled libcurl. The launcher saves the host values, so prefer those.
+    """
+    env = dict(os.environ)
+    for name in ("LD_LIBRARY_PATH", "PYTHONPATH", "PYTHONHOME"):
+        host_value = env.pop("CALAMARES_HOST_" + name, None)
+        if host_value is not None:
+            if host_value:
+                env[name] = host_value
+            else:
+                env.pop(name, None)
+    return env
+
+
 def run_in_host(command, line_func):
     output_lines = []
     try:
         proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                universal_newlines=True, bufsize=1)
+                                universal_newlines=True, bufsize=1, env=host_environment())
     except (FileNotFoundError, OSError) as e:
         raise BootstrapError("Cannot launch '{}': {} "
                              "(is the required tool installed on the live system?)"

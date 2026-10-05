@@ -1,3 +1,7 @@
 # Ignore build dir
 build/
 build-AppImage/
+
+# Python bytecode
+__pycache__/
+*.py[cod]

@@ -292,6 +292,14 @@ test -n "${XDG_DATA_DIRS}" && XDG_DATA_DIRS="${XDG_DATA_DIRS}:"
 test -n "${XDG_CONFIG_DIRS}" && XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS}:"
 export XDG_DATA_DIRS="${XDG_DATA_DIRS}${APPDIR}/usr/share/"
 export XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS}${APPDIR}/etc/:${APPDIR}/usr/share/"
+# Keep the host values of these: the bundled libraries belong to Calamares
+# itself, but it also runs host tools (dnf, debootstrap, pacstrap, mount) that
+# must resolve against the live system's libraries instead. Handing them the
+# AppImage's libcurl breaks dnf on an ISO whose libngtcp2 is older.
+CALAMARES_HOST_LD_LIBRARY_PATH="${LD_LIBRARY_PATH}"
+CALAMARES_HOST_PYTHONPATH="${PYTHONPATH}"
+CALAMARES_HOST_PYTHONHOME="${PYTHONHOME}"
+export CALAMARES_HOST_LD_LIBRARY_PATH CALAMARES_HOST_PYTHONPATH CALAMARES_HOST_PYTHONHOME
 export PYTHONPATH="${APPDIR}/usr/lib:"
 export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
 # Use the Python standard library bundled in this image, if present
