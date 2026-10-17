@@ -24,3 +24,11 @@ properties:
 
     efiBootloaderId:  { type: string }
     installEFIFallback: { type: boolean }
+
+    # Per-distribution overrides, keyed by the DISTRO value from the
+    # distribution viewstep; each entry contains settings to override.
+    distro:
+        type: object
+        additionalProperties:
+            type: object
+            additionalProperties: true

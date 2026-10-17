@@ -34,7 +34,7 @@ def detect_plymouth():
     @return True if plymouth exists in the target, False otherwise
     """
     # Used to only check existence of path /usr/bin/plymouth in target
-    return target_env_call(["sh", "-c", "which plymouth"]) == 0
+    return target_env_call(["sh", "-c", "command -v plymouth"]) == 0
 
 
 class cpuinfo(object):
@@ -158,7 +158,7 @@ def find_initcpio_features(partitions, root_mount_point):
     systemd_hook_allowed = libcalamares.job.configuration.get("useSystemdHook", False)
     is_zfs_native_encrypted = libcalamares.globalstorage.value("zfsEncrypted")
 
-    use_systemd = systemd_hook_allowed and target_env_call(["sh", "-c", "which systemd-cat"]) == 0
+    use_systemd = systemd_hook_allowed and target_env_call(["sh", "-c", "command -v systemd-cat"]) == 0
 
     if use_systemd:
         hooks.insert(0, "systemd")

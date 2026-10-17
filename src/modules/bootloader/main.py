@@ -127,7 +127,9 @@ def is_zfs_root(partition):
 
 def have_program_in_target(program : str):
     """Returns @c True if @p program is in path in the target"""
-    return libcalamares.utils.target_env_call(["/usr/bin/which", program]) == 0
+    # Use the POSIX shell builtin; not all targets ship a which(1) binary
+    # (e.g. Fedora), so /usr/bin/which may not exist in the target.
+    return libcalamares.utils.target_env_call(["sh", "-c", 'command -v "$1"', "sh", program]) == 0
 
 
 def get_kernel_params(uuid):
