@@ -1,0 +1,68 @@
+<!-- SPDX-FileCopyrightText: no
+     SPDX-License-Identifier: CC0-1.0
+-->
+
+This is the changelog for Distro Installer, a Calamares-based installer
+which can install a Linux distribution of your choice. For each release,
+the major changes and contributors are listed. This log starts with the
+first Distro Installer release; the changes of the upstream Calamares
+3.3 series are in CHANGES-3.3 (and CHANGES-3.2 for the 3.2 series).
+
+# 3.3.15 (2026-10-18)
+
+This release contains contributions from (alphabetically by given name):
+ - Chibani
+ - Mr.Narsus
+
+## Core ##
+ - Module configurations can have per-distribution overrides in a
+   top-level `distro:` section. The overrides are applied when the
+   distribution selected in the *distribution* module is installed, so
+   that a single configuration file serves Arch, Debian and Fedora.
+ - The *finished* module names the installed distribution in its
+   completion and failure messages ("Debian has been installed on your
+   computer") and falls back to the product name when no distribution
+   is known.
+ - The internet check on the *welcome* page is a non-blocking
+   requirement again.
+
+## Modules ##
+ - The *distribution* module is new: a page with one tile per
+   distribution (Arch Linux, Debian, Fedora). A tile is enabled only
+   when the live system provides the tools that distribution's install
+   steps use (pacman, debootstrap or dnf) and the host files they copy;
+   the first available distribution is selected automatically. The
+   selected distribution, its pretty name and the per-distribution
+   desktop-package lists are written to global storage.
+ - The *bootstrap* module is new: it installs the base system of the
+   selected distribution into the target (pacstrap, debootstrap or
+   `dnf --installroot`) from per-distribution package lists, adds
+   filesystem-specific packages (ZFS and bcachefs on Arch, the
+   firmware-matching GRUB package on Debian) and copies the
+   distribution-specific host files into the installed system. Host
+   tools run with a sanitized environment so that libraries shipped in
+   the AppImage cannot break the bootstrap tools.
+ - The *bootloader* module installs the EFI boot loader of the selected
+   distribution without requiring Secure Boot: Fedora uses
+   `grub2-install` / `grub2-mkconfig`, Debian `grub-install` /
+   `grub-mkconfig` with the `debian` boot loader ID, and Arch
+   `grub-install` with the `GRUB` ID. The EFI fallback loader is
+   installed as well.
+ - The *users* module supports per-distribution administrative groups:
+   Debian uses `sudo` (and writes `%sudo ALL=(ALL) ALL` to the sudoers
+   file), while Arch and Fedora use `wheel`. A duplicated `wheel` entry
+   that made group setup fail on Debian was removed.
+ - The *images* module bakes the state-icon colours into the images
+   rather than relying on `currentColor` being resolved by QtSvg.
+ - The *dmcheck*, *enable-ufw* and *shell-setup* scripts used by
+   *shellprocess* work on Fedora and Debian as well as on Arch: they
+   check the display manager, ufw and the shell setup instead of
+   assuming Arch's tools and paths.
+
+## Project ##
+ - The installer is rebranded to "Distro Installer": product name,
+   desktop file, AppStream metadata and branding.
+ - Packaging for Arch (PKGBUILD), Debian (debian/) and Fedora (rpm/),
+   plus an AppImage build (ci/AppImage.sh with the configuration in
+   data/config-appimage/) and a release workflow for the AppImage.
+ - The source tree is normalized to LF line endings.
