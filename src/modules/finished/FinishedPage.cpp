@@ -82,7 +82,7 @@ FinishedPage::retranslate()
                                        "%1 has been set up on your computer.<br/>"
                                        "You may now start using your new system.",
                                        "@info" )
-                                       .arg( branding->versionedName() ) );
+                                       .arg( distroName.isEmpty() ? branding->versionedName() : distroName ) );
             ui->restartCheckBox->setToolTip( tr( "<html><head/><body>"
                                                  "<p>When this box is checked, your system will "
                                                  "restart immediately when you click on "
@@ -116,8 +116,8 @@ FinishedPage::retranslate()
             ui->mainText->setText( tr( "<h1>Setup Failed</h1><br/>"
                                        "%1 has not been set up on your computer.<br/>"
                                        "The error message was: %2.",
-                                       "@info, %1 is product name with version" )
-                                       .arg( branding->versionedName() )
+                                       "@info, %1 is the name of the distribution" )
+                                       .arg( distroName.isEmpty() ? branding->versionedName() : distroName )
                                        .arg( message ) );
         }
         else
@@ -125,8 +125,8 @@ FinishedPage::retranslate()
             ui->mainText->setText( tr( "<h1>Installation Failed</h1><br/>"
                                        "%1 has not been installed on your computer.<br/>"
                                        "The error message was: %2.",
-                                       "@info, %1 is product name with version" )
-                                       .arg( branding->versionedName() )
+                                       "@info, %1 is the name of the distribution" )
+                                       .arg( distroName.isEmpty() ? branding->versionedName() : distroName )
                                        .arg( message ) );
         }
     }

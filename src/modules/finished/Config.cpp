@@ -10,6 +10,8 @@
 #include "Config.h"
 
 #include "Branding.h"
+#include "GlobalStorage.h"
+#include "JobQueue.h"
 #include "Settings.h"
 #include "utils/Logger.h"
 #include "utils/Variant.h"
@@ -155,12 +157,17 @@ Config::doNotify( bool hasFailed, bool sendAnyway )
         }
 
         const auto* branding = Calamares::Branding::instance();
+        // Name the distribution that was actually selected, if any; the
+        // branding name is only a fallback (e.g. when the install fails
+        // before a distribution has been chosen).
+        const QString distroName
+            = Calamares::JobQueue::instance()->globalStorage()->value( "DISTRO_PRETTY" ).toString();
         QDBusReply< uint > r = notify.call( "Notify",
                                             QString( "Calamares" ),
                                             QVariant( 0U ),
                                             QString( "calamares" ),
                                             title,
-                                            message.arg( branding->versionedName() ),
+                                            message.arg( distroName.isEmpty() ? branding->versionedName() : distroName ),
                                             QStringList(),
                                             QVariantMap(),
                                             QVariant( 0 ) );

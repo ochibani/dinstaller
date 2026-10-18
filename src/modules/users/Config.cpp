@@ -868,6 +868,61 @@ setConfigurationDefaultGroups( const QVariantMap& map, QList< GroupDescription >
     }
 }
 
+/** @brief Settings that override the top-level ones for the current distro
+ *
+ * The *distro* key of the configuration maps distro names -- the same
+ * names as the *DISTRO* value from the distribution viewstep -- to a
+ * set of settings which replace the top-level ones, e.g.
+ *
+ *     distro:
+ *         debian:
+ *             sudoersGroup: sudo
+ *
+ * Returns the (possibly empty) map of overrides for the distro that is
+ * currently selected. Note that this is resolved when it is called, not
+ * when the configuration is read: the distro is only known after the
+ * user has made a choice on the distribution page.
+ */
+static QVariantMap
+overridesForCurrentDistro( const QVariantMap& distroConfig )
+{
+    Calamares::JobQueue* queue = Calamares::JobQueue::instance();
+    Calamares::GlobalStorage* gs = queue ? queue->globalStorage() : nullptr;
+    const QString distro = gs ? gs->value( QStringLiteral( "DISTRO" ) ).toString() : QString();
+    if ( distro.isEmpty() )
+    {
+        return QVariantMap();
+    }
+
+    return distroConfig.value( distro ).toMap();
+}
+
+QList< GroupDescription >
+Config::defaultGroups() const
+{
+    const auto overrides = overridesForCurrentDistro( m_distroConfig );
+    if ( overrides.contains( QStringLiteral( "defaultGroups" ) ) )
+    {
+        QList< GroupDescription > groups;
+        setConfigurationDefaultGroups( overrides, groups );
+        return groups;
+    }
+
+    return m_defaultGroups;
+}
+
+QString
+Config::sudoersGroup() const
+{
+    const auto overrides = overridesForCurrentDistro( m_distroConfig );
+    if ( overrides.contains( QStringLiteral( "sudoersGroup" ) ) )
+    {
+        return Calamares::getString( overrides, QStringLiteral( "sudoersGroup" ) );
+    }
+
+    return m_sudoersGroup;
+}
+
 STATICTEST HostNameAction
 getHostNameAction( const QVariantMap& configurationMap )
 {
@@ -1022,6 +1077,10 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
 
     setAutoLoginGroup( either< QString, const QString& >(
         Calamares::getString, configurationMap, "autologinGroup", "autoLoginGroup", QString() ) );
+    // Keep the per-distro overrides around: they are applied when the values
+    // are used (see defaultGroups() and sudoersGroup()), because at this point
+    // the distribution has not been selected yet.
+    m_distroConfig = configurationMap.value( QStringLiteral( "distro" ) ).toMap();
     setSudoersGroup( Calamares::getString( configurationMap, "sudoersGroup" ) );
     m_sudoStyle = Calamares::getBool( configurationMap, "sudoersConfigureWithGroup", false ) ? SudoStyle::UserAndGroup
                                                                                              : SudoStyle::UserOnly;
@@ -1100,9 +1159,10 @@ Config::createJobs() const
 
     Calamares::Job* j;
 
-    if ( !m_sudoersGroup.isEmpty() )
+    const QString sudoGroup = sudoersGroup();
+    if ( !sudoGroup.isEmpty() )
     {
-        j = new SetupSudoJob( m_sudoersGroup, m_sudoStyle );
+        j = new SetupSudoJob( sudoGroup, m_sudoStyle );
         jobs.append( Calamares::job_ptr( j ) );
     }
 

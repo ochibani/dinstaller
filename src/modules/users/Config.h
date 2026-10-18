@@ -191,7 +191,8 @@ public:
         UserAndGroup
     };
     /// The group of which users who can "sudo" must be a member
-    QString sudoersGroup() const { return m_sudoersGroup; }
+    /// (per-distro overrides applied, see the *distro* key in the config file)
+    QString sudoersGroup() const;
     SudoStyle sudoStyle() const { return m_sudoStyle; }
 
     /// The full (GECOS) name of the user
@@ -231,7 +232,9 @@ public:
     /// Is it both enabled and activated by user choice (checkbox)?
     bool getActiveDirectoryUsed() const;
 
-    const QList< GroupDescription >& defaultGroups() const { return m_defaultGroups; }
+    /// The groups to create in the target, and to add the user to
+    /// (per-distro overrides applied, see the *distro* key in the config file)
+    QList< GroupDescription > defaultGroups() const;
     /** @brief the names of all the groups for the current user
      *
      * Takes into account defaultGroups and autoLogin behavior.
@@ -330,6 +333,15 @@ private:
     void checkReady();
 
     QList< GroupDescription > m_defaultGroups;
+    /** @brief Per-distro overrides, keyed by the *DISTRO* value
+     *
+     * The *distro* key of the configuration maps distro names to settings
+     * which replace the top-level ones for that distro. They are applied
+     * when the values are used (see defaultGroups() and sudoersGroup()),
+     * not when the configuration is read, because the distribution is
+     * only known after the user has picked one.
+     */
+    QVariantMap m_distroConfig;
     QString m_userShell;
     QString m_autoLoginGroup;
     QString m_sudoersGroup;

@@ -55,6 +55,14 @@ properties:
             forbidden_names: { type: array, items: { type: string } }
     allowActiveDirectory: { type: boolean, default: false }
 
+    # Per-distribution overrides, keyed by the DISTRO value from the
+    # distribution viewstep; each entry contains settings to override.
+    distro:
+        type: object
+        additionalProperties:
+            type: object
+            additionalProperties: true
+
     # Presets
     #
     # TODO: lift up somewhere, since this will return in many modules;
