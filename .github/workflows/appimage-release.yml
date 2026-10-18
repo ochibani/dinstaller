@@ -9,6 +9,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-26.04
+    # action-gh-release needs to write the release; declaring the scope
+    # makes the job independent of the repository's default token setting.
+    permissions:
+      contents: write
     container:
       image: debian:trixie
     steps:
@@ -46,8 +50,37 @@ jobs:
           sh ./ci/AppImage.sh -c data/config-appimage
           ls -la build-AppImage/DistroInstaller-x86_64.AppImage
 
+      - name: Extract release notes from CHANGES
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          # The tag is v<version>; CHANGES has one section per version,
+          # headed by "# <version> (<date>)". Take the section whose
+          # version matches the tag, up to the next version heading.
+          version="${GITHUB_REF_NAME#v}"
+          awk -v want="# $version " '
+              index($0, want) == 1 { inblock = 1 }
+              inblock && index($0, "# ") == 1 && index($0, want) != 1 { exit }
+              inblock { print }
+          ' CHANGES > release-notes.md
+          if [ ! -s release-notes.md ]; then
+              echo "! CHANGES has no section for version $version"
+              exit 1
+          fi
+          echo "--- release notes ($(wc -l < release-notes.md) lines) ---"
+          cat release-notes.md
+
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           files: build-AppImage/DistroInstaller-x86_64.AppImage
+
+      # Manual runs (workflow_dispatch) publish nothing, so hand the built
+      # image over as an artifact instead of throwing it away.
+      - name: Upload artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DistroInstaller-x86_64.AppImage
+          path: build-AppImage/DistroInstaller-x86_64.AppImage
