@@ -18,11 +18,19 @@ install, so you are never greeted by a target that fails halfway through.
 
 ## Supported Distributions
 
-| Distribution | Requirements checked |
-|---|---|
-| Arch | `pacman` |
-| Debian | `debootstrap` + apt sources + `VERSION_CODENAME` |
-| Fedora | `dnf` + `yum.repos.d` |
+| Distribution | Requirements checked | Immutability support |
+|---|---|---|
+| Arch | `pacman` | Yes |
+| Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes |
+| Fedora | `dnf` + `yum.repos.d` | Yes |
+
+> **Note:** Immutable snapshot installs are developed on the `immutable` branch and are
+> **not** available in `main` yet. To try them out, switch to the branch and build from
+> that checkout:
+>
+> ```sh
+> git switch immutable
+> ```
 
 ## Download
 
