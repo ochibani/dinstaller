@@ -25,7 +25,7 @@ install, so you are never greeted by a target that fails halfway through.
 | Fedora | `dnf` + `yum.repos.d` | Yes |
 
 > **Note:** Immutable snapshot installs are developed on the `immutable` branch and are
-> **not** available in `main` yet. To try them out, switch to the branch and build from
+> **not** available in `main`. To try them out, switch to the branch and build from
 > that checkout:
 >
 > ```sh
