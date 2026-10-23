@@ -142,7 +142,7 @@ CMAKE_ARGS="-DWITH_QT6=ON" sh ./ci/build.sh
 ## Live ISO
 
 You can build a custom [Arch](https://archlinux.org)-based live ISO image from
-[dlive](https://github.com/ochibani/dlive).
+[dlive](https://github.com/ochibani/dlive/tree/immutable).
 
 ## Credits
 
