@@ -25,7 +25,10 @@ install, so you are never greeted by a target that fails halfway through.
 | Fedora | `dnf` + `yum.repos.d` | Yes |
 
 > **Note:** Immutable snapshot installs are developed on the `immutable` branch and are
-> **not** available in `main`. To try them out, switch to the branch and build from
+> **not** available in `main`. Snapshots are managed by
+> [`ochibani/ash`](https://github.com/ochibani/ash) (AshOS, the immutable tree-shaped
+> meta-distribution): ash deploys, boots and rolls back the read-only btrfs snapshots
+> the immutable branch installs. To try it out, switch to the branch and build from
 > that checkout:
 >
 > ```sh
