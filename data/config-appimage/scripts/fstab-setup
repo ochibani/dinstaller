@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -e
+
+# Change fstab
+sed -i '0,/@_linux/ s|@_linux|@.snapshots_linux/rootfs/snapshot-deploy|' /etc/fstab
+sed -i '0,/@boot_linux/ s|@boot_linux|@.snapshots_linux/boot/boot-deploy|' /etc/fstab
+sed -i '0,/@etc_linux/ s|@etc_linux|@.snapshots_linux/etc/etc-deploy|' /etc/fstab
+sed -i '0,/@var_linux/ s|@var_linux|@.snapshots_linux/var/var-deploy|' /etc/fstab
+echo '/.snapshots/dsnap/root /root none bind 0 0' >> /etc/fstab
+echo '/.snapshots/dsnap/tmp /tmp none bind 0 0' >> /etc/fstab
+
+# Grub update
+#
+# Kernel image names differ between the distros supported by this installer:
+#     Arch:   vmlinuz-<kernel>      initramfs-<kernel>.img
+#     Debian: vmlinuz-<version>     initrd.img-<version>
+#     Fedora: vmlinuz-<version>     initramfs-<version>.img
+# so no exact filenames are matched here: every boot command line is
+# re-pointed at the kernel/initrd copy inside the deployed snapshot slot.
+#
+# Fedora keeps its grub config in /boot/grub2 and stores boot entries as
+# BLS snippets in /boot/loader/entries, Debian and Arch use /boot/grub.
+
+DEPLOY_BOOT="@.snapshots_linux/rootfs/snapshot-deploy/boot"
+
+GRUB_CFGS=""
+if [ -d /boot/grub ]; then
+    GRUB_CFGS="${GRUB_CFGS} /boot/grub/grub.cfg"
+fi
+if [ -d /boot/grub2 ]; then
+    GRUB_CFGS="${GRUB_CFGS} /boot/grub2/grub.cfg"
+fi
+BLS_CONFS=$(ls /boot/loader/entries/*.conf 2>/dev/null || true)
+
+for cfg in ${GRUB_CFGS} ${BLS_CONFS}; do
+    [ -f "${cfg}" ] || continue
+    awk -v deploy_boot="${DEPLOY_BOOT}" '
+        # Entries already pointing at the deployed slot are left alone
+        {
+            line = $0
+            if (index(line, deploy_boot) == 0 &&
+                line ~ /^[ \t]*(linux|initrd)[0-9A-Za-z_]*[ \t]/) {
+                if (line ~ /@boot_linux\/(vmlinuz|initramfs|initrd)/) {
+                    gsub(/@boot_linux\//, deploy_boot "/", line)
+                } else if (line ~ /\/(vmlinuz|initramfs|initrd)/) {
+                    sub(/\/(vmlinuz[^ \t"/]*|initramfs[^ \t"/]*|initrd[^ \t"/]*)/, "/" deploy_boot "&", line)
+                }
+            }
+            print line
+        }' "${cfg}" > "${cfg}.new"
+    # Overwrite in place to keep the original file permissions
+    cat "${cfg}.new" > "${cfg}"
+    rm -f "${cfg}.new"
+done

@@ -18,11 +18,11 @@ install, so you are never greeted by a target that fails halfway through.
 
 ## Supported Distributions
 
-| Distribution | Requirements checked | Immutability support
-|---|---|
-| Arch | `pacman` | Yes
-| Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes
-| Fedora | `dnf` + `yum.repos.d` | Yes
+| Distribution | Requirements checked | Immutability support |
+|---|---|---|
+| Arch | `pacman` | Yes |
+| Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes |
+| Fedora | `dnf` + `yum.repos.d` | Yes |
 
 ## Download
 
