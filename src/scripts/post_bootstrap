@@ -31,16 +31,19 @@ esac
 # (protected.d for dnf, preferences.d pinning for apt, HoldPkg for pacman)
 case "${DISTRO}:${DISTRO_LIKE:-}" in
     arch:* | *:arch*)
-        sed -i "s|^HoldPkg.*$|HoldPkg      = dsnap-git $packages|g" /etc/pacman.conf
+        sed -i "s|^HoldPkg.*$|HoldPkg      = distro-snapper-git $packages|g" /etc/pacman.conf
         ;;
     *:fedora* | fedora:* | *:rhel*)
         mkdir -p /etc/dnf/protected.d
-        echo "$packages" > /etc/dnf/protected.d/dsnap_system_packages.conf
+        {
+            echo "$packages"
+            echo "distro-snapper"
+        } > /etc/dnf/protected.d/dsnap_system_packages.conf
         ;;
     *:debian* | debian:* | *:ubuntu* | *:ubuntu*)
         mkdir -p /etc/apt/preferences.d
         : > /etc/apt/preferences.d/dsnap_system_packages
-        for pkg in $packages; do
+        for pkg in $packages distro-snapper; do
             printf 'Package: %s\nPin: release *\nPin-Priority: 1001\n\n' "$pkg" >> /etc/apt/preferences.d/dsnap_system_packages
         done
         ;;
@@ -95,12 +98,12 @@ ln -sf /.snapshots/dsnap /var/lib/dsnap
 # Install dsnap
 case "${DISTRO}:${DISTRO_LIKE:-}" in
     arch:* | *arch*)
-        su aur -c 'paru -Sy dsnap-git --noconfirm'
+        su aur -c 'paru -Sy distro-snapper-git --noconfirm'
         ;;
     *:debian* | debian:* | *ubuntu* | *:ubuntu*)
-        apt install -y --no-install-recommends dsnap
+        apt install -y --no-install-recommends distro-snapper
         ;;
     *:fedora* | fedora:* | *:rhel*)
-        dnf install -y dsnap
+        dnf install -y distro-snapper
         ;;
 esac
