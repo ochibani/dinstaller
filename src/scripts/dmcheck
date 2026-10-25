@@ -102,6 +102,34 @@ if candidate lxdm lxdm.service; then :; fi
 if candidate lightdm lightdm.service; then :; fi
 if candidate cosmic-greeter cosmic-greeter.service; then :; fi
 
+# Hide the AUR build user from the greeters (Arch only).
+# post_bootstrap creates 'aur' on Arch-family systems to run paru; that
+# account must not appear as a login target. Two mechanisms, written
+# unconditionally so they are in place however the DM is picked above:
+#   - sddm: HideUsers drop-in under /etc/sddm.conf.d
+#   - AccountsService-based greeters (gdm, cosmic-greeter, and lightdm
+#     when the accountsservice module is used): mark the account as a
+#     system account, which keeps it out of the greeter's user list.
+# ly and lxdm have no per-user exclusion; see the note in the repo docs.
+if [ "$PM_PREFIX" = arch ]; then
+    mkdir -p /etc/sddm.conf.d
+    cat > /etc/sddm.conf.d/dinstaller-hide-users.conf << 'EOF'
+# Hide the AUR build user from the sddm greeter user list
+[Users]
+HideUsers=aur
+EOF
+    chmod 644 /etc/sddm.conf.d/dinstaller-hide-users.conf
+
+    mkdir -p /var/lib/AccountsService/users
+    cat > /var/lib/AccountsService/users/aur << 'EOF'
+[User]
+SystemAccount=true
+EOF
+    chown root:root /var/lib/AccountsService/users/aur
+    chmod 600 /var/lib/AccountsService/users/aur
+    echo "dmcheck: aur user hidden from sddm and AccountsService greeters"
+fi
+
 # If none of the display managers were found, warn but do not fail —
 # the system may be headless or the DM is installed later.
 if [ ! -e /etc/systemd/system/display-manager.service ]; then
