@@ -2,6 +2,11 @@
 # Update package manager mirrorlist/sources
 # Reads DISTRO from environment to determine distro-specific mirror update
 
+# Same LD_LIBRARY_PATH consideration as create-keyring; the direct pacman
+# call here is currently under sudo (which scrubs it), but keep this
+# robust if the invocation ever changes.
+unset LD_LIBRARY_PATH
+
 DISTRO="${DISTRO:-arch}"
 
 case "$DISTRO" in
