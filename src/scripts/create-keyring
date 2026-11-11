@@ -2,6 +2,12 @@
 # Initialize package manager keyring
 # Reads DISTRO from environment to determine distro-specific setup
 
+# The AppImage wrapper exports LD_LIBRARY_PATH pointing at the bundled
+# libs for calamares.bin itself; pacman/pacman-key from the live ISO
+# must not resolve against it (version clash -> "undefined symbol:
+# ngtcp2_conn_get_crypto_ctx2"). sudo would scrub it, direct calls don't.
+unset LD_LIBRARY_PATH
+
 DISTRO="${DISTRO:-arch}"
 exec 2>&1
 
