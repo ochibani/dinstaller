@@ -69,8 +69,18 @@ mkdir -p /etc/dsnap
 chmod 755 /etc/dsnap
 
 cat > /etc/dsnap/dsnap.conf << EOF
+# dsnap configuration for this snapshot (key::value, '#' starts a comment)
+
+# Path prefixes kept writable with a private store for each snapshot, under
+# /.snapshots/mutable_dirs/snapshot-<N>/. Comma separated; empty by default.
 mutable_dirs::
+
+# Path prefixes kept writable and shared by all snapshots, under
+# /.snapshots/mutable_dirs/. Comma separated; defaults to var.
 mutable_dirs_shared::var
+
+# Enable AUR package support for this snapshot (True/False).
+# Only used on Arch-family systems that use pacman.
 aur::False
 EOF
 chmod 644 /etc/dsnap/dsnap.conf
