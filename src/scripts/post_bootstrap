@@ -104,10 +104,8 @@ $packages_lines
 # Services enabled when this profile is deployed.
 [enable-services]
 
-# Services disabled when this profile is deployed.
-[disable-services]
-
-# Commands run after packages are installed.
+# Commands run after packages are installed. Disable a service here with
+# 'systemctl disable <unit>' when it must stay off in this profile.
 [install-commands]
 EOF
 
