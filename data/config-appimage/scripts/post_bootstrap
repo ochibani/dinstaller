@@ -10,24 +10,6 @@ if [ "${DISTRO}" = "arch" ] || grep -qw arch <<< "${DISTRO_LIKE:-}"; then
     IS_ARCH=true
 fi
 
-# Get the explicitly installed packages (excluding dependencies), the same
-# way ash does per distro: pacman -Qetq / dnf repoquery / apt-mark showmanual.
-# Include dsnap itself so its own lockpkg() keeps it protected in the profile.
-case "${DISTRO}:${DISTRO_LIKE:-}" in
-    arch:* | *:arch*)
-        packages="$(pacman -Qetq | tr '\n' ' ') distro-snapper-git"
-        ;;
-    *:fedora* | fedora:* | *:rhel*)
-        packages="$(dnf repoquery -C --userinstalled --qf='%{name}') distro-snapper"
-        ;;
-    *:debian* | debian:* | *:ubuntu* | *:ubuntu*)
-        packages="$(apt-mark showmanual | sed 's/:.*$//') distro-snapper"
-        ;;
-    *)
-        packages=""
-        ;;
-esac
-
 # Add boot backup directory
 mkdir -p /boot/grub/BAK
 
@@ -68,6 +50,41 @@ echo '0' > /.snapshots/dsnap/upstate
 date >> /.snapshots/dsnap/upstate
 echo "{'name': 'root', 'children': [{'name': '0'}]}" > /.snapshots/dsnap/fstree
 
+mkdir -p /.snapshots/dsnap/snapshots
+echo '' > /.snapshots/dsnap/deploy-tmp
+ln -sf /.snapshots/dsnap /var/lib/dsnap
+
+# Install dsnap
+case "${DISTRO}:${DISTRO_LIKE:-}" in
+    arch:* | *arch*)
+        su aur -c 'paru -Sy distro-snapper-git --noconfirm'
+        ;;
+    *:debian* | debian:* | *ubuntu* | *:ubuntu*)
+        apt install -y --no-install-recommends distro-snapper
+        ;;
+    *:fedora* | fedora:* | *:rhel*)
+        dnf install -y distro-snapper
+        ;;
+esac
+
+# Get the explicitly installed packages (excluding dependencies) per distro:
+# pacman -Qetq / dnf repoquery / apt-mark showmanual.
+# Run after install so dsnap itself is included in the profile protection list.
+case "${DISTRO}:${DISTRO_LIKE:-}" in
+    arch:* | *:arch*)
+        packages=$(pacman -Qetq | tr '\n' ' ')
+        ;;
+    *:fedora* | fedora:* | *:rhel*)
+        packages=$(dnf repoquery -C --userinstalled --qf='%{name}')
+        ;;
+    *:debian* | debian:* | *:ubuntu* | *:ubuntu*)
+        packages=$(apt-mark showmanual | sed 's/:.*$//')
+        ;;
+    *)
+        packages=""
+        ;;
+esac
+
 touch /etc/dsnap/profile
 chmod 644 /etc/dsnap/profile
 packages_lines=$(echo "$packages" | tr ' ' '\n')
@@ -93,23 +110,6 @@ $packages_lines
 # Commands run after packages are installed.
 [install-commands]
 EOF
-
-mkdir -p /.snapshots/dsnap/snapshots
-echo '' > /.snapshots/dsnap/deploy-tmp
-ln -sf /.snapshots/dsnap /var/lib/dsnap
-
-# Install dsnap
-case "${DISTRO}:${DISTRO_LIKE:-}" in
-    arch:* | *arch*)
-        su aur -c 'paru -Sy distro-snapper-git --noconfirm'
-        ;;
-    *:debian* | debian:* | *ubuntu* | *:ubuntu*)
-        apt install -y --no-install-recommends distro-snapper
-        ;;
-    *:fedora* | fedora:* | *:rhel*)
-        dnf install -y distro-snapper
-        ;;
-esac
 
 # Prevent system packages from being automatically removed, per distro.
 # Applied after install so the dsnap package itself is known to the package
