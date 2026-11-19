@@ -90,11 +90,25 @@ touch /etc/dsnap/profile
 chmod 644 /etc/dsnap/profile
 packages_lines=$(echo "$packages" | tr ' ' '\n')
 cat > /etc/dsnap/profile << EOF
+# dsnap profile for this snapshot. Section names are fixed; keys below each
+# section are package names, service names or commands. Lines starting with
+# '#' are comments and are preserved by dsnap when it updates this file.
+
+# Packages belonging to the base system. They stay installed and are held
+# against removal and autoremoval.
 [system-packages]
 $packages_lines
+
+# Additional packages installed with this profile.
 [profile-packages]
+
+# Services enabled when this profile is deployed.
 [enable-services]
+
+# Services disabled when this profile is deployed.
 [disable-services]
+
+# Commands run after packages are installed.
 [install-commands]
 EOF
 
