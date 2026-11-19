@@ -101,11 +101,15 @@ $packages_lines
 # Additional packages installed with this profile.
 [profile-packages]
 
-# Services enabled when this profile is deployed.
+# Services that must stay enabled. dsnap adds units here when they are enabled
+# in a snapshot, and enables them again whenever this profile is applied.
+# Removing a unit here disables it the next time profile changes are saved
+# from a chroot.
 [enable-services]
 
-# Commands run after packages are installed. Disable a service here with
-# 'systemctl disable <unit>' when it must stay off in this profile.
+# Setup commands run after packages and enable-services are applied whenever
+# this profile is installed, including rebuilds. 
+# You can use 'systemctl disable <unit>' here to keep a service off.
 [install-commands]
 EOF
 
