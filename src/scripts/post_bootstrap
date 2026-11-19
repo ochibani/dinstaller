@@ -28,24 +28,6 @@ case "${DISTRO}:${DISTRO_LIKE:-}" in
         ;;
 esac
 
-# Prevent system packages from being automatically removed, per distro
-# (protected.d for dnf, HoldPkg for pacman; apt is handled after dsnap install)
-case "${DISTRO}:${DISTRO_LIKE:-}" in
-    arch:* | *:arch*)
-        if grep -qE '^#?HoldPkg' /etc/pacman.conf; then
-            sed -E -i "s|^#?HoldPkg.*$|HoldPkg      = $packages|" /etc/pacman.conf
-        else
-            echo "HoldPkg      = $packages" >> /etc/pacman.conf
-        fi
-        ;;
-    *:fedora* | fedora:* | *:rhel*)
-        mkdir -p /etc/dnf/protected.d
-        for pkg in $packages; do
-            echo "$pkg"
-        done > /etc/dnf/protected.d/dsnap_system_packages.conf
-        ;;
-esac
-
 # Add boot backup directory
 mkdir -p /boot/grub/BAK
 
@@ -129,11 +111,26 @@ case "${DISTRO}:${DISTRO_LIKE:-}" in
         ;;
 esac
 
-# apt-mark hold is the native equivalent of pacman's HoldPkg and dnf's
-# protected.d; pin preferences only steer version selection and do not stop
-# remove/autoremove. This must run after install so distro-snapper is known.
+# Prevent system packages from being automatically removed, per distro.
+# Applied after install so the dsnap package itself is known to the package
+# manager: apt-mark hold uses apt's native mechanism (pin preferences only
+# steer version selection and do not stop remove/autoremove), pacman uses
+# HoldPkg and dnf uses protected.d, matching dsnap's own lockpkg().
 case "${DISTRO}:${DISTRO_LIKE:-}" in
-    *:debian* | debian:* | *ubuntu* | *:ubuntu*)
+    arch:* | *:arch*)
+        if grep -qE '^#?HoldPkg' /etc/pacman.conf; then
+            sed -E -i "s|^#?HoldPkg.*$|HoldPkg      = $packages|" /etc/pacman.conf
+        else
+            echo "HoldPkg      = $packages" >> /etc/pacman.conf
+        fi
+        ;;
+    *:fedora* | fedora:* | *:rhel*)
+        mkdir -p /etc/dnf/protected.d
+        for pkg in $packages; do
+            echo "$pkg"
+        done > /etc/dnf/protected.d/dsnap_system_packages.conf
+        ;;
+    *:debian* | debian:* | *:ubuntu* | *:ubuntu*)
         apt-mark hold ${packages}
         ;;
 esac
