@@ -64,7 +64,7 @@ mkdir -p /.snapshots/dsnap/snapshots
 echo '' > /.snapshots/dsnap/deploy-tmp
 ln -sf /.snapshots/dsnap /var/lib/dsnap
 
-# Install dsnap
+# Install distro-snapper
 if [ "${IS_ARCH}" = "true" ]; then
     su aur -c 'paru -Sy distro-snapper-git --noconfirm'
 elif [ "${IS_DEBIAN}" = "true" ]; then
@@ -75,7 +75,7 @@ fi
 
 # Get the explicitly installed packages (excluding dependencies) per distro:
 # pacman -Qetq / dnf repoquery / apt-mark showmanual.
-# Run after install so dsnap itself is included in the profile protection list.
+# Run after install so distro-snapper itself is included in the profile protection list.
 if [ "${IS_ARCH}" = "true" ]; then
     packages=$(pacman -Qetq | tr '\n' ' ')
 elif [ "${IS_FEDORA}" = "true" ]; then
@@ -118,7 +118,7 @@ EOF
 # Applied after install so the dsnap package itself is known to the package
 # manager: apt-mark hold uses apt's native mechanism (pin preferences only
 # steer version selection and do not stop remove/autoremove), pacman uses
-# HoldPkg and dnf uses protected.d, matching dsnap's own lockpkg().
+# HoldPkg and dnf uses protected.d, matching dsnap's package locking.
 if [ "${IS_ARCH}" = "true" ]; then
     if grep -qE '^#?HoldPkg' /etc/pacman.conf; then
         sed -E -i "s|^#?HoldPkg.*$|HoldPkg      = $packages|" /etc/pacman.conf
