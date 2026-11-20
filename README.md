@@ -6,7 +6,7 @@
 
 ![Distro Installer screenshot](screenshot.png)
 
-**Dinstaller**, or **Distro Installer**, is a vibe-coded,
+**Dinstaller**, or **Distro Installer**, is a
 [Calamares](https://codeberg.org/Calamares/calamares)-based installer to help you install
 your favorite Linux distribution.
 
