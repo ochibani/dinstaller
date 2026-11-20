@@ -39,7 +39,7 @@ is_installed() {
 if is_installed ufw; then
     ufw default deny incoming
     ufw default allow outgoing
-    ufw enable
+    ufw --force enable
 fi
 
 exit 0
