@@ -108,9 +108,8 @@ $packages_lines
 [enable-services]
 
 # Setup commands run after packages and enable-services are applied whenever
-# this profile is installed, including non-base rebuilds. Use
-# 'systemctl disable <unit>' here to keep a service off; use
-# 'dsnap service --disable -s N' to change one snapshot directly.
+# this profile is installed, including rebuilds. 
+# You can use 'systemctl disable <unit>' here to keep a service off.
 [install-commands]
 EOF
 
