@@ -612,6 +612,58 @@ def run_grub_mkconfig(partitions, output_file):
         check_target_env_call([libcalamares.job.configuration["grubMkconfig"], "-o", output_file])
 
 
+def log_bootloader_device_diagnostics():
+    """Record how the target resolves /boot/grub for GRUB."""
+    script = r"""
+echo 'Bootloader device diagnostics:'
+echo 'findmnt -T /boot/grub:'
+findmnt -T /boot/grub 2>&1 || true
+echo 'grub-probe -t device /boot/grub:'
+grub-probe -t device /boot/grub 2>&1 || true
+echo 'relevant mountinfo entries:'
+grep -E ' /boot | / ' /proc/self/mountinfo 2>&1 || true
+echo '/boot/grub:'
+ls -ld /boot/grub 2>&1 || true
+echo 'End bootloader device diagnostics.'
+"""
+    try:
+        libcalamares.utils.target_env_call(["sh", "-c", script])
+    except Exception as e:
+        libcalamares.utils.warning(f"Bootloader device diagnostics failed: {e}")
+
+
+def grub_target_device_error():
+    """Return GRUB's device-resolution error for /boot/grub, if any."""
+    probe_log = "/tmp/calamares-grub-probe.log"
+    script = f"grub-probe -t device /boot/grub > {probe_log} 2>&1"
+    try:
+        result = libcalamares.utils.target_env_call(["sh", "-c", script])
+        output = libcalamares.utils.check_target_env_output(["cat", probe_log])
+    except Exception:
+        return ""
+    if result == 0:
+        return ""
+    return output
+
+
+def run_bios_grub_install_from_host(boot_loader):
+    """Retry a BIOS GRUB install from the live side using --root-directory."""
+    root_mount_point = libcalamares.globalstorage.value("rootMountPoint")
+    if not root_mount_point:
+        raise RuntimeError("Cannot retry GRUB installation: no rootMountPoint in global storage")
+
+    command = [
+        libcalamares.job.configuration["grubInstall"],
+        "--target=i386-pc",
+        "--recheck",
+        "--force",
+        "--root-directory=" + root_mount_point.rstrip("/"),
+        boot_loader["installPath"],
+    ]
+    libcalamares.utils.debug("Retrying GRUB BIOS install from live environment: " + " ".join(command))
+    subprocess.check_call(command)
+
+
 def run_grub_install(fw_type, partitions, efi_directory):
     """
     Runs grub-install in the target environment
@@ -658,11 +710,33 @@ def run_grub_install(fw_type, partitions, efi_directory):
                                    + " --target=i386-pc --recheck --force "
                                    + boot_loader["installPath"]])
         else:
-            check_target_env_call([libcalamares.job.configuration["grubInstall"],
-                                   "--target=i386-pc",
-                                   "--recheck",
-                                   "--force",
-                                   boot_loader["installPath"]])
+            # On some live ISOs grub-install in the chroot cannot resolve
+            # /boot/grub even though /dev and the btrfs subvolumes are mounted.
+            # Detect that case with grub-probe and retry from the live side,
+            # where /boot/grub is visible at its full host path.
+            device_error = grub_target_device_error()
+            if "cannot find a device for" in device_error:
+                libcalamares.utils.warning("GRUB cannot resolve /boot/grub in the target; using live-side fallback.")
+                log_bootloader_device_diagnostics()
+                run_bios_grub_install_from_host(boot_loader)
+                return
+
+            grub_install_command = [libcalamares.job.configuration["grubInstall"],
+                                    "--target=i386-pc",
+                                    "--recheck",
+                                    "--force",
+                                    boot_loader["installPath"]]
+            try:
+                check_target_env_call(grub_install_command)
+            except subprocess.CalledProcessError as e:
+                output = getattr(e, "output", "") or ""
+                libcalamares.utils.warning(f"GRUB BIOS install failed in target: {e}")
+                log_bootloader_device_diagnostics()
+                if "cannot find a device for" in output:
+                    libcalamares.utils.warning("Retrying GRUB BIOS install from live environment.")
+                    run_bios_grub_install_from_host(boot_loader)
+                    return
+                raise
 
 
 def install_grub(efi_directory, fw_type):
