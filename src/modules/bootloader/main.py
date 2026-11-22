@@ -396,7 +396,7 @@ def get_efi_suffix_generator(name):
     if name.count("${") > 1:
         raise ValueError("EFI ID {!r} contains multiple generators".format(name))
     import re
-    prefix, generator_name = re.match("(.*)\${([^}]*)}$", name).groups()
+    prefix, generator_name = re.match(r"(.*)\${([^}]*)}$", name).groups()
     if generator_name not in ("SERIAL", "RANDOM", "PHRASE"):
         raise ValueError("EFI suffix {!r} is unknown".format(generator_name))
 
@@ -632,6 +632,19 @@ echo 'End bootloader device diagnostics.'
         libcalamares.utils.warning(f"Bootloader device diagnostics failed: {e}")
 
 
+def ensure_target_pseudo_filesystems():
+    """Make sure GRUB can see /proc and /sys in the target chroot."""
+    script = """
+mkdir -p /proc /sys
+mount -t proc proc /proc 2>/dev/null || true
+mount -t sysfs sys /sys 2>/dev/null || true
+"""
+    try:
+        libcalamares.utils.target_env_call(["sh", "-c", script])
+    except Exception as e:
+        libcalamares.utils.warning(f"Could not remount target pseudo-filesystems: {e}")
+
+
 def grub_target_device_error():
     """Return GRUB's device-resolution error for /boot/grub, if any."""
     probe_log = "/tmp/calamares-grub-probe.log"
@@ -652,8 +665,20 @@ def run_bios_grub_install_from_host(boot_loader):
     if not root_mount_point:
         raise RuntimeError("Cannot retry GRUB installation: no rootMountPoint in global storage")
 
+    configured_grub_install = libcalamares.job.configuration["grubInstall"]
+    host_grub_install = shutil.which(configured_grub_install)
+    if not host_grub_install:
+        name = os.path.basename(configured_grub_install)
+        for directory in ("/usr/sbin", "/sbin"):
+            candidate = os.path.join(directory, name)
+            if os.path.exists(candidate):
+                host_grub_install = candidate
+                break
+    if not host_grub_install:
+        raise RuntimeError("Cannot retry GRUB installation: grub-install not found on the live system")
+
     command = [
-        libcalamares.job.configuration["grubInstall"],
+        host_grub_install,
         "--target=i386-pc",
         "--recheck",
         "--force",
@@ -661,7 +686,11 @@ def run_bios_grub_install_from_host(boot_loader):
         boot_loader["installPath"],
     ]
     libcalamares.utils.debug("Retrying GRUB BIOS install from live environment: " + " ".join(command))
-    subprocess.check_call(command)
+
+    env = os.environ.copy()
+    for key in ("LD_LIBRARY_PATH", "PYTHONHOME", "PYTHONPATH", "PYTHONSTARTUP"):
+        env.pop(key, None)
+    subprocess.check_call(command, env=env)
 
 
 def run_grub_install(fw_type, partitions, efi_directory):
@@ -703,6 +732,10 @@ def run_grub_install(fw_type, partitions, efi_directory):
         boot_loader = libcalamares.globalstorage.value("bootLoader")
         if boot_loader["installPath"] is None:
             return
+
+        # GRUB resolves btrfs /boot/grub through /proc/self/mountinfo. It may
+        # be missing in the target chroot even though mount.conf requested it.
+        ensure_target_pseudo_filesystems()
 
         if is_zfs:
             check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 "
