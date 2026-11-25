@@ -70,6 +70,9 @@ if [ "${IS_ARCH}" = "true" ]; then
 elif [ "${IS_DEBIAN}" = "true" ]; then
     apt install -y --no-install-recommends distro-snapper
 elif [ "${IS_FEDORA}" = "true" ]; then
+    # distro-snapper is only in the Copr repo, not the official Fedora repos.
+    env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONSTARTUP \
+        dnf --assumeyes copr enable ochibani/distro-snapper
     dnf install -y distro-snapper
 fi
 
