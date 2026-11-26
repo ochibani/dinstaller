@@ -66,8 +66,33 @@ ln -sf /.snapshots/dsnap /var/lib/dsnap
 
 # Install distro-snapper
 if [ "${IS_ARCH}" = "true" ]; then
-    su aur -c 'paru -Sy distro-snapper-git --noconfirm'
+    pacman -S --noconfirm --needed curl gnupg
+    curl -fsSL \
+        https://download.opensuse.org/repositories/home:/distro-snapper/Arch/x86_64/home_distro-snapper_Arch.key \
+        -o /etc/pacman.d/distro-snapper.key
+    pacman-key --add /etc/pacman.d/distro-snapper.key
+    pacman-key --lsign-key BE6A1CA9DFDFD43BCC47FCFD34B3C325EA5BBEA0
+    if ! grep -q '^\[home_distro-snapper_Arch\]' /etc/pacman.conf; then
+        cat >> /etc/pacman.conf <<'EOF'
+
+[home_distro-snapper_Arch]
+SigLevel = Optional TrustedOnly
+Server = https://download.opensuse.org/repositories/home:/distro-snapper/Arch/x86_64
+EOF
+    fi
+    pacman -Sy --noconfirm
+    pacman -S --noconfirm distro-snapper
 elif [ "${IS_DEBIAN}" = "true" ]; then
+    apt install -y --no-install-recommends curl gnupg
+    install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL \
+        https://download.opensuse.org/repositories/home:/distro-snapper/Debian_13/Release.key \
+        | gpg --dearmor -o /etc/apt/keyrings/distro-snapper.gpg
+    chmod 0644 /etc/apt/keyrings/distro-snapper.gpg
+    cat > /etc/apt/sources.list.d/distro-snapper.list <<'EOF'
+deb [arch=amd64 signed-by=/etc/apt/keyrings/distro-snapper.gpg] https://download.opensuse.org/repositories/home:/distro-snapper/Debian_13/ ./
+EOF
+    apt update
     apt install -y --no-install-recommends distro-snapper
 elif [ "${IS_FEDORA}" = "true" ]; then
     # distro-snapper is only in the Copr repo, not the official Fedora repos.
