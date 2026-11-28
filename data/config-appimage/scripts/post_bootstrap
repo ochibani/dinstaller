@@ -83,7 +83,8 @@ EOF
     pacman -Sy --noconfirm
     pacman -S --noconfirm distro-snapper
 elif [ "${IS_DEBIAN}" = "true" ]; then
-    apt install -y --no-install-recommends curl gnupg
+    # curl needs the CA bundle; it is only a Recommends and is excluded above.
+    apt install -y --no-install-recommends curl gnupg ca-certificates
     install -d -m 0755 /etc/apt/keyrings
     curl -fsSL \
         https://download.opensuse.org/repositories/home:/distro-snapper/Debian_13/Release.key \
