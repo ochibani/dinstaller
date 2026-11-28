@@ -715,15 +715,33 @@ def run_grub_install(fw_type, partitions, efi_directory):
         efi_target, efi_grub_file, efi_boot_file = get_grub_efi_parameters()
 
         if is_zfs:
-            check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 " + libcalamares.job.configuration["grubInstall"]
-                                   + " --target=" + efi_target + " --efi-directory=" + efi_directory
-                                   + " --bootloader-id=" + efi_bootloader_id + " --force"])
+            grub_install_command = ["sh", "-c",
+                                    "ZPOOL_VDEV_NAME_PATH=1 " + libcalamares.job.configuration["grubInstall"]
+                                    + " --target=" + efi_target + " --efi-directory=" + efi_directory
+                                    + " --bootloader-id=" + efi_bootloader_id + " --force"]
         else:
-            check_target_env_call([libcalamares.job.configuration["grubInstall"],
-                                   "--target=" + efi_target,
-                                   "--efi-directory=" + efi_directory,
-                                   "--bootloader-id=" + efi_bootloader_id,
-                                   "--force"])
+            grub_install_command = [libcalamares.job.configuration["grubInstall"],
+                                    "--target=" + efi_target,
+                                    "--efi-directory=" + efi_directory,
+                                    "--bootloader-id=" + efi_bootloader_id,
+                                    "--force"]
+
+        try:
+            check_target_env_call(grub_install_command)
+        except subprocess.CalledProcessError as e:
+            output = getattr(e, "output", "") or ""
+            if ("EFI variables are not supported" in output
+                    or "efibootmgr failed" in output):
+                libcalamares.utils.warning(
+                    "UEFI NVRAM registration unavailable; retrying GRUB EFI install with --no-nvram.")
+                if is_zfs:
+                    retry_command = ["sh", "-c", grub_install_command[2] + " --no-nvram"]
+                else:
+                    retry_command = grub_install_command + ["--no-nvram"]
+                check_target_env_call(retry_command)
+            else:
+                raise
+
     else:
         assert efi_directory is None
         if libcalamares.globalstorage.value("bootLoader") is None:
