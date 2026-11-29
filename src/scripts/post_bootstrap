@@ -144,7 +144,7 @@ fi
 if [ "${IS_ARCH}" = "true" ]; then
     packages=$(pacman -Qetq | tr '\n' ' ')
 elif [ "${IS_FEDORA}" = "true" ]; then
-    packages=$(dnf repoquery -C --userinstalled --qf='%{name}')
+    packages=$(dnf repoquery -C --userinstalled --qf='%{name}\n')
 elif [ "${IS_DEBIAN}" = "true" ]; then
     packages=$(apt-mark showmanual | sed 's/:.*$//')
 else
