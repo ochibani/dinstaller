@@ -26,11 +26,11 @@ trim = true
 render_always = true
 
 [git]
-# Parse commits according to the conventional commits specification.
+# Parse conventional commit metadata when present.
 conventional_commits = true
 
-# Ignore commits that are not conventional commits.
-filter_unconventional = true
+# Include commits that are not conventional commits.
+filter_unconventional = false
 
 # Do not require every commit in history to be conventional.
 require_conventional = false
@@ -63,7 +63,7 @@ commit_preprocessors = []
 # No issue/PR link rewriting.
 link_parsers = []
 
-# Map conventional commit types to dinstaller CHANGES section headings.
+# Map commit types to dinstaller CHANGES section headings.
 commit_parsers = [
     { message = "^feat", group = "<!-- 0 -->Core" },
     { message = "^fix", group = "<!-- 1 -->Fixes" },
@@ -78,6 +78,6 @@ commit_parsers = [
     { message = "^chore\\(release\\)", skip = true },
     { message = "^chore|^ci|^style|^test|^docs", skip = true },
 
-    # Everything else is intentionally omitted.
-    { message = ".*", skip = true },
+    # Everything else still appears, instead of producing an empty changelog.
+    { message = ".*", group = "<!-- 5 -->Other" },
 ]
