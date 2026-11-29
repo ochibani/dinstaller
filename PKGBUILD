@@ -83,9 +83,9 @@ package() {
     local _destdir=etc/calamares
     install -dm755 $pkgdir/$_destdir
     install -dm755 $pkgdir/$_destdir/modules
-    cp -rf ${srcdir}/${_pkgname}/src/modules/*/*.conf "$pkgdir/etc/calamares/modules"
-    cp -rf ${srcdir}/${_pkgname}/src/scripts "$pkgdir/etc/calamares"
+    cp -af ${srcdir}/${_pkgname}/src/modules/*/*.conf "$pkgdir/etc/calamares/modules"
+    cp -af ${srcdir}/${_pkgname}/src/scripts "$pkgdir/etc/calamares"
     chmod 755 "$pkgdir/etc/calamares/scripts"/*
     chmod 644 "$pkgdir/etc/calamares/scripts/90-mkinitcpio-install.hook"
-    cp -rf ${srcdir}/${_pkgname}/src/images "$pkgdir/etc/calamares"
+    cp -af ${srcdir}/${_pkgname}/src/images "$pkgdir/etc/calamares"
 }

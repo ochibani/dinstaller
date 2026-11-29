@@ -41,17 +41,17 @@ elif [ "$FSTYPE" != "btrfs" ]; then
 else 
     mount -t "btrfs" -o "subvol=/@boot_linux,compress=zstd,noatime" "${BOOT_DEVICE}" "${ROOT}"/.snapshots/boot/boot-deploy
 fi
-cp -r --reflink=auto "${ROOT}"/.snapshots/boot/boot-deploy/* "${ROOT}"/boot/
+cp -a --reflink=auto "${ROOT}"/.snapshots/boot/boot-deploy/* "${ROOT}"/boot/
 
 # Mount etc subvolume
 mount -t "btrfs" -o "subvol=/@etc_linux,compress=zstd,noatime" "${DEVICE}" "${ROOT}"/.snapshots/etc/etc-deploy
-cp -r --reflink=auto "${ROOT}"/.snapshots/etc/etc-deploy/* "${ROOT}"/etc/
+cp -a --reflink=auto "${ROOT}"/.snapshots/etc/etc-deploy/* "${ROOT}"/etc/
 
 # Mount var subvolume
 mount -t "btrfs" -o "subvol=/@var_linux,compress=zstd,noatime" "${DEVICE}" "${ROOT}"/.snapshots/var/var-deploy
-cp -r --reflink=auto "${ROOT}"/.snapshots/var/var-deploy/* "${ROOT}"/var/
+cp -a --reflink=auto "${ROOT}"/.snapshots/var/var-deploy/* "${ROOT}"/var/
 
 # Copy base snapshots into deploy root
-cp -r --reflink=auto "${ROOT}"/.snapshots/boot/boot-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/boot/
-cp -r --reflink=auto "${ROOT}"/.snapshots/etc/etc-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/etc/
-cp -r --reflink=auto "${ROOT}"/.snapshots/var/var-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/var/
+cp -a --reflink=auto "${ROOT}"/.snapshots/boot/boot-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/boot/
+cp -a --reflink=auto "${ROOT}"/.snapshots/etc/etc-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/etc/
+cp -a --reflink=auto "${ROOT}"/.snapshots/var/var-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/var/

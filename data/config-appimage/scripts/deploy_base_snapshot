@@ -8,10 +8,10 @@ BTRFS=$(command -v btrfs || echo "btrfs")
 $BTRFS subvolume snapshot / /.snapshots/rootfs/snapshot-chr0
 
 # Copy boot, etc, var using reflinks
-cp -r --reflink=auto /boot/* /.snapshots/rootfs/snapshot-chr0/boot
-cp -r --reflink=auto /etc/* /.snapshots/rootfs/snapshot-chr0/etc
+cp -a --reflink=auto /boot/* /.snapshots/rootfs/snapshot-chr0/boot
+cp -a --reflink=auto /etc/* /.snapshots/rootfs/snapshot-chr0/etc
 rm -rf /.snapshots/rootfs/snapshot-chr0/etc/calamares
-cp -r --reflink=auto /var/* /.snapshots/rootfs/snapshot-chr0/var
+cp -a --reflink=auto /var/* /.snapshots/rootfs/snapshot-chr0/var
 
 # Create readonly snapshot
 $BTRFS subvolume snapshot -r /.snapshots/rootfs/snapshot-chr0 /.snapshots/rootfs/snapshot-0
@@ -22,10 +22,10 @@ $BTRFS subvolume create /.snapshots/etc/etc-deploy
 $BTRFS subvolume create /.snapshots/var/var-deploy
 
 # Copy data into deploy subvolumes with reflinks
-cp -r --reflink=auto /boot/* /.snapshots/boot/boot-deploy
-cp -r --reflink=auto /etc/* /.snapshots/etc/etc-deploy
+cp -a --reflink=auto /boot/* /.snapshots/boot/boot-deploy
+cp -a --reflink=auto /etc/* /.snapshots/etc/etc-deploy
 rm -rf /.snapshots/etc/etc-deploy/calamares
-cp -r --reflink=auto /var/* /.snapshots/var/var-deploy
+cp -a --reflink=auto /var/* /.snapshots/var/var-deploy
 
 # Create final readonly snapshots
 $BTRFS subvolume snapshot -r /.snapshots/boot/boot-deploy /.snapshots/boot/boot-0

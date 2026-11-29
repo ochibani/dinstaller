@@ -257,7 +257,7 @@ else
         PYHOME_DIR="$BUILD_DIR/AppDir/usr/python-home"
         echo "# Bundling Python $PYVER standard library from $PY_PREFIX/$PYLIBDIR"
         mkdir -p "$PYHOME_DIR/$PYLIBDIR" || { echo "! Could not create $PYHOME_DIR"; exit 1; }
-        cp -r "$PY_PREFIX/$PYLIBDIR/python$PYVER" "$PYHOME_DIR/$PYLIBDIR/" || { echo "! Could not copy the Python standard library"; exit 1; }
+        cp -a "$PY_PREFIX/$PYLIBDIR/python$PYVER" "$PYHOME_DIR/$PYLIBDIR/" || { echo "! Could not copy the Python standard library"; exit 1; }
         # Trim parts not needed by (Calamares) job modules
         rm -rf "$PYHOME_DIR/$PYLIBDIR/python$PYVER"/test \
             "$PYHOME_DIR/$PYLIBDIR/python$PYVER"/idlelib \
@@ -343,19 +343,19 @@ if test -z "$CONFIG_DIR" ; then
     cp "$SRC_DIR/settings.conf" "$ETC_DIR"
     mkdir "$ETC_DIR/modules"
     test -d "$SRC_DIR/src/modules" && cp "$SRC_DIR"/src/modules/*/*.conf "$ETC_DIR"/modules/
-    test -d "$SRC_DIR/src/scripts" && cp -r "$SRC_DIR/src/scripts" "$ETC_DIR"
+    test -d "$SRC_DIR/src/scripts" && cp -a "$SRC_DIR/src/scripts" "$ETC_DIR"
     chmod 755 "$ETC_DIR/scripts"/*
     chmod 644 "$ETC_DIR/scripts/90-mkinitcpio-install.hook"
-    test -d "$SRC_DIR/src/images" && cp -r "$SRC_DIR/src/images" "$ETC_DIR"
-    test -d "$SRC_DIR/src/branding" && cp -r "$SRC_DIR/src/branding" "$IMAGE_DIR/usr/share/calamares"
+    test -d "$SRC_DIR/src/images" && cp -a "$SRC_DIR/src/images" "$ETC_DIR"
+    test -d "$SRC_DIR/src/branding" && cp -a "$SRC_DIR/src/branding" "$IMAGE_DIR/usr/share/calamares"
 else
     test -f "$CONFIG_DIR/settings.conf" || { echo "! No settings.conf in $CONFIG_DIR"; exit 1; }
     mkdir -p "$ETC_DIR/modules"
     cp "$CONFIG_DIR/settings.conf" "$ETC_DIR"
-    test -d "$CONFIG_DIR/modules" && cp -r "$CONFIG_DIR/modules" "$ETC_DIR"
-    test -d "$CONFIG_DIR/branding" && cp -r "$CONFIG_DIR/branding" "$IMAGE_DIR/usr/share/calamares"
-    test -d "$CONFIG_DIR/images" && cp -r "$CONFIG_DIR/images" "$ETC_DIR"
-    test -d "$CONFIG_DIR/scripts" && cp -r "$CONFIG_DIR/scripts" "$ETC_DIR"
+    test -d "$CONFIG_DIR/modules" && cp -a "$CONFIG_DIR/modules" "$ETC_DIR"
+    test -d "$CONFIG_DIR/branding" && cp -a "$CONFIG_DIR/branding" "$IMAGE_DIR/usr/share/calamares"
+    test -d "$CONFIG_DIR/images" && cp -a "$CONFIG_DIR/images" "$ETC_DIR"
+    test -d "$CONFIG_DIR/scripts" && cp -a "$CONFIG_DIR/scripts" "$ETC_DIR"
     chmod 755 "$ETC_DIR/scripts"/*
     chmod 644 "$ETC_DIR/scripts/90-mkinitcpio-install.hook"
 fi
