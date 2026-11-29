@@ -103,7 +103,22 @@ elif [ "${IS_DEBIAN}" = "true" ]; then
 deb [arch=amd64 signed-by=/etc/apt/keyrings/distro-snapper.gpg] https://download.opensuse.org/repositories/home:/distro-snapper/Debian_13/ ./
 EOF
     apt update
-    apt install -y --no-install-recommends distro-snapper
+    # download.opensuse.org redirects .deb downloads to mirrors that can be
+    # out of sync with the repo metadata. Fetch the package from the OBS API
+    # origin and install it locally; dependencies still come from Debian.
+    # The OBS repo remains configured above, so apt still tracks this package
+    # and can upgrade it once the mirror metadata and package agree.
+    debfile=$(curl -fsSL --retry 3 \
+        https://api.opensuse.org/public/build/home:distro-snapper/Debian_13/x86_64/distro-snapper/ \
+        | grep -o 'distro-snapper_[0-9][^"]*_amd64\.deb' | head -n 1)
+    if [ -z "${debfile}" ]; then
+        echo "Could not find distro-snapper .deb in OBS repository" >&2
+        exit 1
+    fi
+    curl -fsSL --retry 3 -o /tmp/distro-snapper.deb \
+        "https://api.opensuse.org/public/build/home:distro-snapper/Debian_13/x86_64/distro-snapper/${debfile}"
+    apt install -y --no-install-recommends /tmp/distro-snapper.deb
+    rm -f /tmp/distro-snapper.deb
 elif [ "${IS_FEDORA}" = "true" ]; then
     # distro-snapper is only in the Copr repo, not the official Fedora repos.
     env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONSTARTUP \
