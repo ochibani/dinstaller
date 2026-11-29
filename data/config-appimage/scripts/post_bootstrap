@@ -177,6 +177,10 @@ $packages_lines
 # this profile is installed, including rebuilds. 
 # You can use 'systemctl disable <unit>' here to keep a service off.
 [install-commands]
+
+# Cleanup commands run when this profile is uninstalled. Add the reverse of
+# anything set up in install-commands; dsnap does not undo it automatically.
+[uninstall-commands]
 EOF
 
 # Prevent system packages from being automatically removed, per distro.
