@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 concurrency:
   group: changelog-main
@@ -42,7 +43,7 @@ jobs:
         uses: orhun/git-cliff-action@v4
         with:
           config: cliff.toml
-          args: --verbose --tag ${{ github.ref_name }}
+          args: --verbose --latest --tag ${{ github.ref_name }}
         env:
           GITHUB_REPO: ${{ github.repository }}
           OUTPUT: generated-changes.md
