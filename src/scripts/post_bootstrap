@@ -90,7 +90,19 @@ Server = https://download.opensuse.org/repositories/home:/distro-snapper/Arch/x8
 EOF
     fi
     pacman -Sy --noconfirm
-    pacman -S --noconfirm distro-snapper
+    pacman -S --noconfirm python-anytree
+    # download.opensuse.org redirects to mirrors that can serve a package
+    # older than the OBS signature. Install from the OBS API origin so
+    # pacman downloads the matching .sig and verifies the correct package.
+    pkg=$(curl -fsSL --retry 3 \
+        https://api.opensuse.org/public/build/home:distro-snapper/Arch/x86_64/distro-snapper/ \
+        | grep -o 'distro-snapper-[0-9][^"]*_x86_64\.pkg\.tar\.zst' | head -n 1)
+    if [ -z "${pkg}" ]; then
+        echo "Could not find distro-snapper package in OBS repository" >&2
+        exit 1
+    fi
+    pacman -U --noconfirm \
+        "https://api.opensuse.org/public/build/home:distro-snapper/Arch/x86_64/distro-snapper/${pkg}"
 elif [ "${IS_DEBIAN}" = "true" ]; then
     # curl needs the CA bundle; it is only a Recommends and is excluded above.
     apt install -y --no-install-recommends curl gnupg ca-certificates
