@@ -8,6 +8,39 @@ the major changes and contributors are listed. This log starts with the
 first Distro Installer release; the changes of the upstream Calamares
 3.3 series are in CHANGES-3.3 (and CHANGES-3.2 for the 3.2 series).
 
+# 3.3.16 (2026-11-29)
+
+This release contains contributions from (alphabetically by given name):
+ - Chibani
+
+## Core ##
+ - Fixed the unexpanded `$PACKAGE` variable in package chooser configurations.
+ - Aligned desktop package lists between the ISO and AppImage configurations,
+   including lowercase Arch NetworkManager, Fedora `glibc-langpack-en`, and
+   corrected COSMIC desktop packages.
+ - Installed NetworkManager in the Arch base package set and added its applet
+   to the Xfce and COSMIC desktop choices.
+ - Sanitized `LD_LIBRARY_PATH` for live-session pacman scripts and corrected
+   installer script permissions.
+ - Copied Debian deb822 apt sources into the installed system.
+ - Documented `dnf5` in the ISO package list.
+
+## Modules ##
+ - The bootloader module restores the target `/proc` mount and adds a
+   live-side fallback for BIOS device lookup, with a hardened BIOS fallback.
+ - Copied all installer scripts into the target for AppImage Debian and Fedora
+   installs.
+ - Called the `dmcheck` script directly and aligned the `enable-ufw` module
+   configurations between the ISO and AppImage setups.
+
+## Project ##
+ - Added a changelog generation workflow using git-cliff, with a `cliff.toml`
+   configuration targeting the `main` branch.
+ - Updated README documentation for snapshot management, the immutable branch,
+   the dlive link, contributor credits, and general wording.
+ - Updated `.gitattributes` to force LF in the working tree and list binary
+   assets.
+
 # 3.3.15 (2026-10-18)
 
 This release contains contributions from (alphabetically by given name):
