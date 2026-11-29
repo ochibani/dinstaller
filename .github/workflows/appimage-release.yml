@@ -1,32 +1,124 @@
-name: AppImage release
+name: Release main
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without leading v, e.g. 3.3.20'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
+    name: Prepare, tag, build, and release main
     runs-on: ubuntu-26.04
-    # action-gh-release needs to write the release; declaring the scope
-    # makes the job independent of the repository's default token setting.
-    permissions:
-      contents: write
     container:
       image: debian:trixie
+
     steps:
       - name: Install git for checkout
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates
-          # The workspace is owned by the host user, so git refuses to read
-          # the checkout until it is marked as safe.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global --add safe.directory "$GITHUB_WORKSPACE/.git"
 
-      - name: Checkout
+      - name: Checkout main with full history
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: true
+
+      - name: Validate version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "! version must look like 3.3.20 (no leading v)"
+            exit 1
+          fi
+
+      - name: Check tag does not already exist
+        env:
+          TAG: v${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "! tag ${TAG} already exists; refusing to overwrite it"
+            exit 1
+          fi
+
+      - name: Promote unreleased section
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          if grep -Fq "# ${VERSION} " CHANGES; then
+            echo "CHANGES already has a section for ${VERSION}; keeping it."
+            exit 0
+          fi
+
+          if ! grep -qE '^# unreleased( |$)' CHANGES; then
+            echo "! CHANGES has no '# unreleased (not released yet)' section"
+            exit 1
+          fi
+
+          section=$(awk '
+            /^# unreleased( |$)/ { found = 1; next }
+            found && /^# / { exit }
+            found { print }
+          ' CHANGES)
+
+          if ! printf '%s\n' "$section" | grep -qE '^[[:space:]]*- '; then
+            echo "! the unreleased section has no bullet entries"
+            exit 1
+          fi
+
+          release_date=$(date -u +%F)
+
+          awk -v new_heading="# ${VERSION} (${release_date})" '
+            BEGIN { promoted = 0 }
+            !promoted && /^# unreleased( |$)/ {
+              print new_heading
+              promoted = 1
+              next
+            }
+            { print }
+            END { if (!promoted) exit 1 }
+          ' CHANGES > CHANGES.new
+
+          mv CHANGES.new CHANGES
+
+      - name: Extract release notes from CHANGES
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          awk -v want="# ${VERSION} " '
+            index($0, want) == 1 { inblock = 1 }
+            inblock && index($0, "# ") == 1 && index($0, want) != 1 { exit }
+            inblock { print }
+          ' CHANGES > release-notes.md
+
+          if [ ! -s release-notes.md ]; then
+            echo "! CHANGES has no section for version ${VERSION}"
+            exit 1
+          fi
+
+          echo "--- release notes ($(wc -l < release-notes.md) lines) ---"
+          cat release-notes.md
 
       - name: Install tooling and build dependencies
         run: |
@@ -43,44 +135,36 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
-          # The repository stores text files as LF; keep checkouts LF so the
-          # AppImage patch in ci/AppImage.sh applies cleanly.
           git config core.autocrlf false
           qmake6 -query QT_VERSION
           sh ./ci/AppImage.sh -c data/config-appimage
           ls -la build-AppImage/DistroInstaller-x86_64.AppImage
 
-      - name: Extract release notes from CHANGES
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Commit changelog, push main, and create tag
+        env:
+          BRANCH: main
+          VERSION: ${{ inputs.version }}
+          TAG: v${{ inputs.version }}
         run: |
-          # The tag is v<version>; CHANGES has one section per version,
-          # headed by "# <version> (<date>)". Take the section whose
-          # version matches the tag, up to the next version heading.
-          version="${GITHUB_REF_NAME#v}"
-          awk -v want="# $version " '
-              index($0, want) == 1 { inblock = 1 }
-              inblock && index($0, "# ") == 1 && index($0, want) != 1 { exit }
-              inblock { print }
-          ' CHANGES > release-notes.md
-          if [ ! -s release-notes.md ]; then
-              echo "! CHANGES has no section for version $version"
-              exit 1
+          set -euo pipefail
+
+          if ! git diff --quiet -- CHANGES; then
+            git config user.name 'github-actions[bot]'
+            git config user.email 'github-actions[bot]@users.noreply.github.com'
+            git add CHANGES
+            git commit -m "chore: release ${TAG} [skip ci]"
           fi
-          echo "--- release notes ($(wc -l < release-notes.md) lines) ---"
-          cat release-notes.md
+
+          git push origin "HEAD:${BRANCH}"
+          git tag "${TAG}"
+          git push origin "refs/tags/${TAG}"
+
+          echo "Created ${TAG} on $(git rev-parse --short HEAD)"
 
       - name: Upload to release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ inputs.version }}
+          name: ${{ inputs.version }}
           body_path: release-notes.md
           files: build-AppImage/DistroInstaller-x86_64.AppImage
-
-      # Manual runs (workflow_dispatch) publish nothing, so hand the built
-      # image over as an artifact instead of throwing it away.
-      - name: Upload artifact
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: DistroInstaller-x86_64.AppImage
-          path: build-AppImage/DistroInstaller-x86_64.AppImage
