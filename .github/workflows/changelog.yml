@@ -1,0 +1,91 @@
+name: Changelog
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelog-immutable
+  cancel-in-progress: false
+
+jobs:
+  changelog:
+    name: Generate changelog
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout immutable with full history
+        uses: actions/checkout@v4
+        with:
+          ref: immutable
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: true
+
+      - name: Verify tag is on immutable
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG_COMMIT=$(git rev-parse "${TAG}^{commit}")
+
+          if ! git merge-base --is-ancestor "$TAG_COMMIT" origin/immutable; then
+            echo "Tag ${TAG} is not contained in immutable; refusing to update CHANGES."
+            exit 1
+          fi
+
+      - name: Generate changelog entry
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --verbose --tag ${{ github.ref_name }}
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          OUTPUT: generated-changes.md
+
+      - name: Insert generated entry into CHANGES
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test -s generated-changes.md || { echo "! generated changelog entry is empty"; exit 1; }
+
+          version="${TAG#v}"
+          if grep -Fq "# ${version} " CHANGES; then
+            echo "CHANGES already has a section for ${version}; skipping."
+            rm -f generated-changes.md
+            exit 0
+          fi
+
+          awk '
+            BEGIN { inserted = 0 }
+            !inserted && /^# / {
+              while ((getline line < "generated-changes.md") > 0) print line
+              close("generated-changes.md")
+              inserted = 1
+            }
+            { print }
+            END { if (!inserted) exit 1 }
+          ' CHANGES > CHANGES.new
+
+          mv CHANGES.new CHANGES
+          rm -f generated-changes.md
+
+      - name: Commit changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if git diff --quiet -- CHANGES; then
+            echo "Changelog is already up to date."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add CHANGES
+          git commit -m "chore: update CHANGES for ${TAG} [skip ci]"
+          git push origin HEAD:immutable
