@@ -8,6 +8,751 @@ the major changes and contributors are listed. This log starts with the
 first Distro Installer release; the changes of the upstream Calamares
 3.3 series are in CHANGES-3.3 (and CHANGES-3.2 for the 3.2 series).
 
+
+# 3.3.18 (2026-11-29)
+
+
+
+## Fixes ##
+
+
+- Fix unloaded modules
+
+- Fix bootstrap
+
+- Fix bootstrap
+
+- Copy resolv.conf into chroot for Arch packages job
+
+- Fix fedora install
+
+- Fix build: include GlobalStorage.h in ViewManager
+
+
+## Other ##
+
+
+- Init
+
+- Init
+
+- Update repo
+
+- Update branding
+
+- Update packagechooser
+
+- Remove unused images
+
+- Change packagechooser mode to packages
+
+- Add firefox to plasma desktop packages
+
+- Remove cachyos
+
+- Small update
+
+- Add ash scripts
+
+- Update shellprocess_before
+
+- Change rate-mirrors command to run as current user
+
+- Change user for rate-mirrors execution to liveuser
+
+- Change dontChroot setting from true to false
+
+- Modify shellprocess_before.conf for AshOS setup
+
+Updated the configuration to change the name and adjust the dontChroot setting. Added commands to create necessary directories for AshOS.
+
+- Delete src/scripts/pre_pacstrap
+
+- Remove pre-pacstrap from postInstallFiles
+
+Removed pre-pacstrap script from postInstallFiles.
+
+- Remove redundant script commands in config
+
+- Update pretty_name to reflect AshOS installation
+
+- Remove snapper
+
+- Remove 'bash' from shell setup script
+
+- Add bash to available shell options in setup script
+
+- Change dontChroot setting to false
+
+- Add PKGBUILD for ashso-calamares package
+
+- Change dontChroot setting to true
+
+- Disable pkgver function in PKGBUILD
+
+Comment out pkgver function to prevent versioning issues.
+
+- Enhance package function with config file installations
+
+Refactor package function to include additional configuration files and directories.
+
+- Update package paths in PKGBUILD
+
+- Add cd command before cmake build
+
+- Fix settings file copy in PKGBUILD
+
+- Fix directory paths in PKGBUILD
+
+Updated directory navigation in build and package functions.
+
+- Comment out settings configuration file copies
+
+Comment out the copying of settings_offline.conf and settings_online.conf.
+
+- Update mkdir commands to use backticks for ROOT
+
+- Replace branding slides with new one
+
+- Merge pull request #1 from MrNarsus/main
+
+Replace branding slides with new one
+
+- Refactor directory creation commands in config
+
+- Update shellprocess_after.conf script commands format
+
+- Comment out 'chwd' in settings.conf
+
+Comment out 'chwd' in settings configuration.
+
+- Refactor shellprocess_base.conf script commands
+
+- Rename 'before' to 'after' in settings.conf
+
+- Add ROOT variable to uuid_to_part script
+
+- Update uuid_to_part command to include ROOT variable
+
+- Fix postInstallFiles path for calamares script
+
+- Add uuid shellprocess configuration
+
+Add uuid shellprocess configuration to settings.
+
+- Create shellprocess_uuid
+
+- Create shellprocess_uuid.conf
+
+- Delete src/modules/shellprocess/shellprocess_uuid
+
+- Remove redundant commands from shellprocess_after.conf
+
+- Remove redundant command from shellprocess_uuid.conf
+
+- Remove uuid_to_part from pacstrap.conf
+
+Removed uuid_to_part script from pacstrap configuration.
+
+- Create AUR user and update sudoers file
+
+Add AUR user with NOPASSWD privileges to sudoers
+
+- Update snapshot deployment script to clear directories
+
+Removed a comment about rmrf_star function and added explicit rm commands.
+
+- Modify AUR user setup in post_pacstrap script
+
+Updated user creation and sudoers configuration for AUR user.
+
+- Replace slide2 branding slide with new one
+
+- Replace slide2 branding slide with new one
+
+- Merge pull request #2 from MrNarsus/main
+
+Replace slide2 branding slide with new one
+
+- Fix path for writing UUID to part file
+
+- Fix path for UUID output in uuid_to_part script
+
+- Fix echo command to output UUID correctly
+
+- Update uuid_to_part
+
+- Remove sudo from user creation and permissions setup
+
+- Remove ash-git install process
+
+Removed installation command for ash-git.
+
+- Add command to install ash-git in shellprocess_after.conf
+
+- Modify AUR user creation command
+
+Update useradd command to specify UID for AUR user.
+
+- Update useradd command for AUR user creation
+
+Modify useradd command to create home directory for AUR user.
+
+- Uncomment shellprocess@base in settings.conf
+
+- Refactor shellprocess_base.conf script commands
+
+Removed redundant commands and adjusted script execution.
+
+- Add common shellprocess configuration
+
+Enable common shellprocess configuration.
+
+- Create shellprocess_common.conf
+
+- Add shell process job configuration
+
+Added configuration for shell process job including script execution details, timeout settings, and chroot behavior.
+
+- Update shellprocess_common.conf
+
+- Update deploy script to use ROOT variable
+
+- Comment out shellprocess@common in settings.conf
+
+- Remove root and tmp directory operations
+
+Removed commands to copy and clear root and tmp directories.
+
+- Refactor Btrfs subvolume configurations
+
+Updated Btrfs subvolume configurations for various mount points, replacing old subvolume paths with new ones and adding additional mount points.
+
+- Delete src/branding/slide2.png
+
+- Replace the slides with the new ones
+
+- Merge pull request #3 from MrNarsus/main
+
+Replace The Slides With New Ones (orange verison)
+
+- Create backup directory for GRUB
+
+- Update main.py
+
+- Update pacstrap.conf
+
+- Update mount.conf
+
+- Update deploy_base_snapshot
+
+- Update mount.conf
+
+- Update main.py
+
+- Create ash_fstab
+
+- Update shellprocess_base.conf
+
+- Update ash_fstab
+
+- Update post_pacstrap
+
+- Replace Slides with the new ones, the last version
+
+- Merge pull request #4 from MrNarsus/main
+
+Replace Slides with the new ones, the last version
+
+- Change no-selection image
+
+- Set executable permission for ash_fstab
+
+- Merge pull request #5 from MrNarsus/main
+
+Set executable permission for ash_fstab
+
+- Update PKGBUILD
+
+- Update post_pacstrap
+
+- Update pacstrap.conf
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update settings.conf
+
+- Update shellprocess_common.conf
+
+- Update deploy_to_common
+
+- Update post_pacstrap
+
+- Update shellprocess_after.conf
+
+- Update slides
+
+- Update post_pacstrap
+
+- Update ash_fstab
+
+- Update branding.desc
+
+- Update main.py
+
+- Update main.py
+
+- Update post_pacstrap
+
+- Update post_pacstrap
+
+- Update ash_fstab
+
+- Update deploy_base_snapshot
+
+- Update deploy_to_common
+
+- Update uuid_to_part
+
+- Update post_pacstrap
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update ash_fstab
+
+- Update PKGBUILD
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update pacstrap.conf
+
+- Update PKGBUILD
+
+- Bin+services
+
+- Update ash_fstab
+
+- Update PKGBUILD
+
+- Update services-systemd.conf
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update PKGBUILD
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update ash_fstab
+
+- Update deploy_to_common
+
+- Update branding.desc
+
+- Remove unnecessary script deletion command
+
+Removed redundant command to delete deploy_to_common script.
+
+- Remove deploy_to_common script from pacstrap.conf
+
+Removed the deploy_to_common script from the pacstrap configuration.
+
+- Add cleanup command to shellprocess config
+
+- Add 10_linux to post-install files list
+
+- Change bootloader entry name from AshOS to Arch
+
+- Update postInstallFiles in pacstrap.conf
+
+Removed unnecessary post-install files from configuration.
+
+- Add directories for local binaries and systemd services
+
+- Replace cp with install for specific binaries
+
+- Update shellprocess_common.conf
+
+- Cleanup PKGBUILD by removing unnecessary files
+
+Removed systemd service and clone installation steps.
+
+- Delete services directory
+
+- Delete bin/clone
+
+- Remove firstboot-clone.service and clone from postInstallFiles
+
+Removed unnecessary post-install files from configuration.
+
+- Update services-systemd.conf
+
+- Add default KDE settings to SDDM configuration
+
+Create default KDE settings for SDDM in kde_settings.conf
+
+- Fix EOF formatting in dmcheck script
+
+- Add base-devel to makedepends in PKGBUILD
+
+- Remove sudo from dmcheck script commands
+
+- Remove calamares from snapshot directories
+
+Remove calamares directory from snapshots during deployment.
+
+- Fix path for removing calamares directory
+
+- Fix path for removing calamares in snapshot script
+
+Update the path for removing calamares directory in snapshot.
+
+- Update AppImage.sh
+
+- Update AppImage.sh
+
+- Update AppImage.sh
+
+- Merge pull request #6 from ochibani/universal
+
+Update AppImage.sh
+
+- Update pacstrap.conf
+
+- Update post_pacstrap
+
+- Update PKGBUILD
+
+- Update shellprocess_after.conf
+
+- Update pacstrap.conf
+
+- Update PKGBUILD
+
+- Update PKGBUILD
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Update deploy_to_common
+
+- Implement encrypted boot detection in deploy script
+
+Add detection for encrypted boot and adjust UUID retrieval accordingly.
+
+- Implement encrypted boot detection in deploy script
+
+Add detection for encrypted boot and adjust UUID retrieval accordingly.
+
+- Add copying of modules and branding directories
+
+Copy modules and branding directories if they exist when using basic settings.
+
+- Simplify AppImage.sh by removing unnecessary copies
+
+Remove copying of modules and branding directories when using basic settings.
+
+- Enhance AppImage.sh to copy additional source directories
+
+Copy additional directories from source to etc and image directories if they exist.
+
+- Fix QMAKE variable usage and update plugin list
+
+- Update AppImage.sh
+
+- Modify modules-search line in settings.conf
+
+Update the modules-search line in settings.conf to prioritize /usr/lib over local.
+
+- Refactor AppImage.sh to simplify settings configuration
+
+Remove unnecessary grep command for modules-search in settings.conf.
+
+- Remove comment about modules-search line update
+
+- Update AppImage.sh
+
+- Fix cp command for module configuration files
+
+- Unset LD_PRELOAD and LD_LIBRARY_PATH in AppImage script
+
+- Change mkdir to create modules directory
+
+- Remove unsetting of LD_PRELOAD and LD_LIBRARY_PATH
+
+Remove unset commands for LD_PRELOAD and LD_LIBRARY_PATH.
+
+- Add networkmanager package to No Desktop option
+
+- Modify 'No Desktop' package installation
+
+Updated 'No Desktop' item to install no packages.
+
+- Add COSMIC environment configuration to packagechooser
+
+- Fix trailing comma in Cosmic packages list
+
+Removed trailing comma from packages array for Cosmic.
+
+- Add distribution module
+
+- Fix packagechooser module building process
+
+- Update
+
+- Update
+
+- Update partition.conf
+
+- Update settings.conf
+
+- Remove unused parts
+
+- Update PKGBUILD
+
+- Update welcome
+
+- Rebrand to Distro Installer and normalize line endings
+
+- Rename AshOS branding to Distro Installer (distroinstaller component)
+- Update settings.conf and module configs accordingly
+- Remove unused settings_online/offline configs
+- Make online welcome the default welcome
+- Switch slideshow to a single animated slide.gif
+- Normalize all text files to LF line endings
+
+- Revert slideshow to multi-image slides
+
+- Update
+
+- Update
+
+- Update
+
+- Update art work
+
+- Update permissions
+
+- Use Simple Icons logos for distribution page
+
+- 3-across grid of distro tiles on selection page
+
+- Fix desktop package lists and cosmic-greeter DM
+
+- Verify DM unit linking on Fedora and Debian
+
+- Hard-bake state icon colors instead of relying on QtSvg currentColor resolution
+
+- Restore internet check as non-blocking requirement
+
+- Update appimage
+
+- Fix make
+
+- Remove APPDIR
+
+- Fix bootstrap
+
+- Delete bin directory
+
+- Fix scripts paths
+
+- Update config-appimage
+
+- Fix dmcheck
+
+- Update dmcheck
+
+- Update settings
+
+- Small fixes
+
+- Add GitHub Actions workflow for AppImage release
+
+- Update
+
+- Update README to remove unnecessary installation details
+
+Removed outdated information about installation and dependencies from the README.
+
+- Update
+
+- Configure git safe.directory for checkout
+
+Added git configuration to mark the workspace as safe for checkout.
+
+- Add screenshot
+
+- Normalize text files to LF
+
+- Fix bootstrap locale package and host environment, remove old branding
+
+- Update
+
+- Fix fedora bootloader/efi
+
+- Fix debian efi
+
+- Update changelog
+
+- Update GitHub Actions workflow for AppImage release
+
+- Update .gitattributes: force LF in working tree, list binary assets
+
+- Copy updated README from immutable, add note on switching to the immutable branch
+
+- Correct note formatting in README.md
+
+Fixed formatting issues in the note about immutable snapshot installs.
+
+- Update dlive link to point to immutable branch
+
+- README note: mention ochibani/ash as the snapshot manager
+
+- Revise snapshot management note in README
+
+Updated note about snapshot management and tools used.
+
+- Scrub LD_LIBRARY_PATH in live-session pacman scripts
+
+Same fix as on immutable (7a286c8): the AppImage wrapper exports
+LD_LIBRARY_PATH for calamares.bin; direct pacman/pacman-key calls from
+the live ISO must not resolve against the bundled libraries.
+
+- Change scripts permissions
+
+- Install NetworkManager in arch basePackages
+
+- Add NetworkManager applet to Xfce and Cosmic desktop choices
+
+- Remove vibe-coded mention from README
+
+- Use lowercase networkmanager package name on Arch
+
+Arch's package is networkmanager; NetworkManager (capitalized) does not exist there. Fedora keeps NetworkManager.
+
+- Fix COSMIC desktop packages in AppImage config
+
+Debian trixie has no cosmic package, so keep the Debian list empty like the ISO config. Fedora uses the COSMIC Desktop comps group; the cosmic package does not exist there either.
+
+- Fix unexpanded $PACKAGE variable in packagechooser configs
+
+PackageModel only expands $PACKAGES from distroPackages. The singular form left a literal unresolvable package name for Cosmic (both configs) and MATE (AppImage config).
+
+- Use glibc-langpack-en in ISO Fedora bootstrap packages
+
+Matches the AppImage config; glibc-all-langpacks is 227 MiB vs 5.7 MiB for the English-only langpack.
+
+- Copy all installer scripts into target for AppImage Debian/Fedora
+
+Keep AppImage postInstallFiles consistent with the ISO config by including dmcheck and enable-ufw for Debian and Fedora.
+
+- Align ISO and AppImage desktop package lists
+
+Use the AppImage lists as the source of truth, with package names corrected to ones that resolve on Arch, Debian, and Fedora (including Fedora comps group ids).
+
+- Document dnf5 in ISO packages.conf
+
+Matches the AppImage config's supported package-manager list.
+
+- Call dmcheck directly in ISO shellprocess config
+
+Matches the AppImage config; dmcheck is copied into the target by both configs.
+
+- Align enable-ufw module configs between ISO and AppImage
+
+Use a direct enable-ufw call, keep the accurate UFW comment, and drop the redundant per-command timeout.
+
+- Copy deb822 apt sources when installing Debian
+
+Promote the AppImage handling into the ISO config: copy sources.list.d and treat the legacy sources.list as optional.
+
+- Add live-side fallback for BIOS device lookup
+
+- Restore target proc and harden BIOS fallback
+
+- Add changelog generation workflow
+
+- Create cliff.toml for changelog setup
+
+Add git-cliff configuration for changelog generation
+
+- Update changelog workflow to use main branch
+
+- Update changelog for 3.3.16
+
+- Modify changelog workflow for latest changes
+
+Updated changelog workflow to include latest changes and adjusted permissions.
+
+- Update cliff.toml to include non-conventional commits
+
 # 3.3.16 (2026-11-29)
 
 This release contains contributions from (alphabetically by given name):
