@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: changelog-immutable
+  group: changelog-main
   cancel-in-progress: false
 
 jobs:
@@ -18,23 +18,23 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout immutable with full history
+      - name: Checkout main with full history
         uses: actions/checkout@v4
         with:
-          ref: immutable
+          ref: main
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: true
 
-      - name: Verify tag is on immutable
+      - name: Verify tag is on main
         env:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           TAG_COMMIT=$(git rev-parse "${TAG}^{commit}")
 
-          if ! git merge-base --is-ancestor "$TAG_COMMIT" origin/immutable; then
-            echo "Tag ${TAG} is not contained in immutable; refusing to update CHANGES."
+          if ! git merge-base --is-ancestor "$TAG_COMMIT" origin/main; then
+            echo "Tag ${TAG} is not contained in main; refusing to update CHANGES."
             exit 1
           fi
 
@@ -88,4 +88,4 @@ jobs:
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add CHANGES
           git commit -m "chore: update CHANGES for ${TAG} [skip ci]"
-          git push origin HEAD:immutable
+          git push origin HEAD:main
