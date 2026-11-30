@@ -13,47 +13,46 @@ first Distro Installer release; the changes of the upstream Calamares
 This release contains contributions from (alphabetically by given name):
  - Chibani
 
+## Core ##
+ - Added multi-distro immutable snapshot installs with dsnap-based profile
+   generation, package protection, fstab capture, and deploy-time metadata
+   preservation.
+ - Fixed package chooser configurations so `$PACKAGES` is expanded instead
+   of leaving an unexpanded `$PACKAGE`.
+ - Aligned desktop packages between ISO and AppImage configurations,
+   including NetworkManager applets, lowercase Arch `networkmanager`,
+   Fedora `glibc-langpack-en`, and corrected COSMIC packages.
+ - Installed NetworkManager in the Arch base package set and documented
+   `dnf5` in the ISO package list.
+ - Installed manpage packages on Debian and Fedora, and CA certificates for
+   the Debian OBS repository.
+ - Fetched `distro-snapper` from OBS on Arch and Debian and from Copr on
+   Fedora, with corrected Arch package-name handling.
+ - Hardened bootstrap chroot setup by mounting only missing pseudo-filesystems,
+   restoring them afterward, and dereferencing `resolv.conf` when copying it.
+
+## Modules ##
+ - Added live-side and target-side BIOS boot fallbacks, restored the target
+   `/proc` mount, and retried EFI installation without NVRAM when firmware
+   does not support EFI variables.
+ - Copied deb822 apt sources and all installer scripts into Debian and Fedora
+   targets, and called `dmcheck` directly from the ISO shellprocess config.
+ - Made AUR user creation idempotent, hid the AUR build user from greeters,
+   added a dedicated `/srv` subvolume, and bounded the keyring timeout.
+ - Updated generated dsnap profiles to run `fstab-setup` before deployment
+   and to include uninstall commands and correct package queries.
+
 ## Project ##
+ - Renamed the immutable AppImage output to
+   `DistroInstaller-immutable-x86_64.AppImage`.
+ - Updated README documentation for snapshot management, the immutable
+   branch, the dlive link, contributor credits, and general wording.
+ - Updated `.gitattributes` to force LF in the working tree and list binary
+   assets.
  - Replaced the tag-triggered git-cliff changelog workflow with a manual
    release-preparation workflow that promotes a hand-written unreleased
    section and creates the release tag after committing `CHANGES`.
- - Removed `cliff.toml` and the automatic changelog generation step so
-   `CHANGES` keeps its existing hand-written style.
- - Updated the workflow to validate the requested version, prevent tag
-   overwrites, and skip release creation when the section already exists.
-
-# 3.3.16 (2026-11-29)
-
-This release contains contributions from (alphabetically by given name):
- - Chibani
-
-## Core ##
- - Fixed the unexpanded `$PACKAGE` variable in package chooser configurations.
- - Aligned desktop package lists between the ISO and AppImage configurations,
-   including lowercase Arch NetworkManager, Fedora `glibc-langpack-en`, and
-   corrected COSMIC desktop packages.
- - Installed NetworkManager in the Arch base package set and added its applet
-   to the Xfce and COSMIC desktop choices.
- - Sanitized `LD_LIBRARY_PATH` for live-session pacman scripts and corrected
-   installer script permissions.
- - Copied Debian deb822 apt sources into the installed system.
- - Documented `dnf5` in the ISO package list.
-
-## Modules ##
- - The bootloader module restores the target `/proc` mount and adds a
-   live-side fallback for BIOS device lookup, with a hardened BIOS fallback.
- - Copied all installer scripts into the target for AppImage Debian and Fedora
-   installs.
- - Called the `dmcheck` script directly and aligned the `enable-ufw` module
-   configurations between the ISO and AppImage setups.
-
-## Project ##
- - Added a changelog generation workflow using git-cliff, with a `cliff.toml`
-   configuration targeting the `main` branch.
- - Updated README documentation for snapshot management, the immutable branch,
-   the dlive link, contributor credits, and general wording.
- - Updated `.gitattributes` to force LF in the working tree and list binary
-   assets.
+ - Removed `cliff.toml` so `CHANGES` keeps its existing hand-written style.
 
 # 3.3.15 (2026-10-18)
 
