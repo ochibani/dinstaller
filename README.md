@@ -83,6 +83,7 @@ If you just want the AppImage, one command does everything:
 
 ```sh
 git clone https://github.com/ochibani/dinstaller.git
+git switch immutable
 cd dinstaller
 sh ./ci/AppImage.sh -c data/config-appimage
 ```
