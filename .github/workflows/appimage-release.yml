@@ -71,20 +71,64 @@ jobs:
             exit 1
           fi
 
-      - name: Extract release notes from main CHANGES
+      - name: Extract and merge release notes from both CHANGES files
         env:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          awk -v want="# ${VERSION} " '
-            index($0, want) == 1 { inblock = 1 }
-            inblock && index($0, "# ") == 1 && index($0, want) != 1 { exit }
-            inblock { print }
-          ' "$GITHUB_WORKSPACE/main-src/CHANGES" > "$GITHUB_WORKSPACE/release-notes.md"
-          if [ ! -s "$GITHUB_WORKSPACE/release-notes.md" ]; then
+          extract_section() {
+            awk -v want="# ${VERSION} " '
+              index($0, want) == 1 { inblock = 1 }
+              inblock && index($0, "# ") == 1 && index($0, want) != 1 { exit }
+              inblock { print }
+            ' "$1"
+          }
+
+          extract_section "$GITHUB_WORKSPACE/main-src/CHANGES" \
+            > "$GITHUB_WORKSPACE/main-notes.md"
+          extract_section "$GITHUB_WORKSPACE/immutable-src/CHANGES" \
+            > "$GITHUB_WORKSPACE/immutable-notes.md"
+
+          if [ ! -s "$GITHUB_WORKSPACE/main-notes.md" ]; then
             echo "! main CHANGES has no section for version ${VERSION}"
             exit 1
           fi
+          if [ ! -s "$GITHUB_WORKSPACE/immutable-notes.md" ]; then
+            echo "! immutable CHANGES has no section for version ${VERSION}"
+            exit 1
+          fi
+
+          awk '
+            function flush(   key, i) {
+              if (n == 0) return
+              key = block[1]
+              for (i = 2; i <= n; i++) key = key "\n" block[i]
+              if (!(key in seen)) {
+                seen[key] = 1
+                for (i = 1; i <= n; i++) print block[i]
+              }
+              n = 0
+            }
+            {
+              line = $0
+              if (line ~ /^(# |## | - |This release contains)/) {
+                flush()
+                block[++n] = line
+              } else if (line ~ /^[[:space:]]*$/) {
+                flush()
+                print ""
+              } else if (line ~ /^[[:space:]]/ && n > 0) {
+                block[++n] = line
+              } else {
+                flush()
+                block[++n] = line
+              }
+            }
+            END { flush() }
+          ' "$GITHUB_WORKSPACE/main-notes.md" \
+            "$GITHUB_WORKSPACE/immutable-notes.md" \
+            > "$GITHUB_WORKSPACE/release-notes.md"
+
           echo "--- release notes ($(wc -l < "$GITHUB_WORKSPACE/release-notes.md") lines) ---"
           cat "$GITHUB_WORKSPACE/release-notes.md"
 
