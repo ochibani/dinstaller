@@ -30,8 +30,8 @@ Grab the latest AppImage from the
 [releases page](https://github.com/ochibani/dinstaller/releases):
 
 ```sh
-chmod +x DistroInstaller-x86_64.AppImage
-./DistroInstaller-x86_64.AppImage
+chmod +x DistroInstaller-immutable-x86_64.AppImage
+./DistroInstaller-immutable-x86_64.AppImage
 ```
 
 
