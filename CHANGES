@@ -95,3 +95,7 @@ This release contains contributions from (alphabetically by given name):
  - Updated the workflow to validate the requested version, prevent tag
    overwrites, and skip release creation when the section already exists.
  - The source tree is normalized to LF line endings.
+ - The AppImage release workflow now merges release notes from the `main` and
+   `immutable` changelogs into one release body.
+ - Removed `paru` from the Arch base package list; it is an AUR-only package
+   and this branch does not use AUR support.
