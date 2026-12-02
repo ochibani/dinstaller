@@ -14,7 +14,7 @@ Most distro installers are hard-forked from each other and only ever install the
 they were written for. Dinstaller takes the opposite approach: one installer, several
 distributions. It looks at what the running system actually provides — `pacman` and
 `dnf`, `debootstrap` and `apt` — and only offers the distributions it can genuinely
-install, so you are never greeted by a target that fails halfway through.
+install.
 
 ## Supported Distributions
 
