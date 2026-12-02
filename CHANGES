@@ -101,3 +101,5 @@ This release contains contributions from (alphabetically by given name):
    section and creates the release tag after committing `CHANGES`.
  - Removed `cliff.toml` so `CHANGES` keeps its existing hand-written style.
  - The source tree is normalized to LF line endings.
+ - Documented that Arch installs require the `chaotic-aur` repository for
+   `paru`, which is an AUR package.
