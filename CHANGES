@@ -8,7 +8,7 @@ the major changes and contributors are listed. This log starts with the
 first Distro Installer release; the changes of the upstream Calamares
 3.3 series are in CHANGES-3.3 (and CHANGES-3.2 for the 3.2 series).
 
-# 3.3.15 (2026-10-18)
+# 3.3.15 (2026-12-02)
 
 This release contains contributions from (alphabetically by given name):
  - Chibani
@@ -79,6 +79,8 @@ This release contains contributions from (alphabetically by given name):
    assuming Arch's tools and paths.
  - Copied deb822 apt sources and all installer scripts into Debian and Fedora
    targets, and called `dmcheck` directly from the ISO shellprocess config.
+ - Removed `rc-local` from the systemd services list; the unit is no longer
+   provided by current systemd.
  - Made AUR user creation idempotent, hid the AUR build user from greeters,
    added a dedicated `/srv` subvolume, and bounded the keyring timeout.
  - Updated generated dsnap profiles to run `fstab-setup` before deployment
