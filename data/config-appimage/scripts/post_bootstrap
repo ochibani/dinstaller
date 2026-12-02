@@ -60,7 +60,7 @@ mutable_dirs::
 mutable_dirs_shared::var
 
 # Enable AUR package support for this snapshot (True/False).
-# Only used on Arch-family systems that use pacman.
+# Only used on Arch-family systems that use paru.
 aur::False
 EOF
 chmod 644 /etc/dsnap/dsnap.conf
