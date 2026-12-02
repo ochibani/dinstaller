@@ -20,7 +20,7 @@ install, so you are never greeted by a target that fails halfway through.
 
 | Distribution | Requirements checked | Immutability support |
 |---|---|---|
-| Arch | `pacman` | Yes |
+| Arch | `pacman` + [`chaotic-aur`](https://aur.chaotic.cx/docs) | Yes |
 | Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes |
 | Fedora | `dnf` + `yum.repos.d` | Yes |
 
