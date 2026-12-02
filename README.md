@@ -20,7 +20,7 @@ install.
 
 | Distribution | Requirements checked | Immutability support |
 |---|---|---|
-| Arch | `pacman` + [`chaotic-aur`](https://aur.chaotic.cx/docs) | Yes |
+| Arch | `pacman` | Yes |
 | Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes |
 | Fedora | `dnf` + `yum.repos.d` | Yes |
 
