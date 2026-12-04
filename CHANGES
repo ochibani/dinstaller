@@ -74,6 +74,9 @@ This release contains contributions from (alphabetically by given name):
    configurations between the ISO and AppImage setups.
  - Copied all installer scripts into the target for AppImage Debian and Fedora
    installs.
+ - Cleaned the target's pacman, apt and dnf caches in the final
+   *shellprocess* job so downloaded package files are not kept in the
+   installed system.
 
 ## Project ##
  - The installer is rebranded to "Distro Installer": product name,
