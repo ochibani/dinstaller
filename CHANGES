@@ -77,6 +77,9 @@ This release contains contributions from (alphabetically by given name):
  - Cleaned the target's pacman, apt and dnf caches in the final
    *shellprocess* job so downloaded package files are not kept in the
    installed system.
+ - Disabled ZFS on this branch: the *zfs* and *zfshostid* jobs and the
+   ZFS systemd units are commented out, and manual partitioning is
+   restricted to ext4, btrfs, xfs and f2fs.
 
 ## Project ##
  - The installer is rebranded to "Distro Installer": product name,
