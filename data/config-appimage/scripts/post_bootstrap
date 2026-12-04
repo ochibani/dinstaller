@@ -202,3 +202,15 @@ elif [ "${IS_FEDORA}" = "true" ]; then
 elif [ "${IS_DEBIAN}" = "true" ]; then
     apt-mark hold ${packages}
 fi
+
+# Clean package-manager caches in the target. The Arch bootstrap uses the host
+# cache, but post_bootstrap installs packages inside the target; Debian and
+# Fedora also leave downloaded packages and metadata there.
+if [ "${IS_ARCH}" = "true" ]; then
+    pacman -Scc --noconfirm
+elif [ "${IS_DEBIAN}" = "true" ]; then
+    apt-get clean
+elif [ "${IS_FEDORA}" = "true" ]; then
+    env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONSTARTUP \
+        dnf clean all
+fi

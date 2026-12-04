@@ -81,6 +81,8 @@ This release contains contributions from (alphabetically by given name):
    targets, and called `dmcheck` directly from the ISO shellprocess config.
  - Removed `rc-local` from the systemd services list; the unit is no longer
    provided by current systemd.
+ - Cleaned the target's pacman, apt and dnf caches after package installation
+   so downloaded package files are not kept in the base snapshot.
  - Made AUR user creation idempotent, hid the AUR build user from greeters,
    added a dedicated `/srv` subvolume, and bounded the keyring timeout.
  - Updated generated dsnap profiles to run `fstab-setup` before deployment
