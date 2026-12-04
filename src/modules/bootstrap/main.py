@@ -125,7 +125,8 @@ def bootstrap_fedora(root_mount_point, packages):
     # The fresh target chroot has neither /etc/os-release nor an rpm database,
     # so dnf cannot resolve $releasever in the copied repository files and leaves
     # the variable literal, turning every metalink/baseurl into a 404. Pass the
-    # live system's release id explicitly instead.
+    # live system's release id explicitly instead. Never guess a release: the
+    # wrong value would bootstrap a mismatched system.
     releasever = None
     try:
         with open("/etc/os-release") as f:
@@ -135,9 +136,12 @@ def bootstrap_fedora(root_mount_point, packages):
                     break
     except OSError:
         pass
-    if releasever:
-        libcalamares.utils.debug("Using releasever " + releasever)
-        dnf_command += ["--releasever=" + releasever]
+    if not releasever:
+        raise BootstrapError(
+            "Cannot determine Fedora release version: missing VERSION_ID in "
+            "/etc/os-release on the live system")
+    libcalamares.utils.debug("Using releasever " + releasever)
+    dnf_command += ["--releasever=" + releasever]
     dnf_command += ["-y", "install"] + packages
     run_in_host(dnf_command, line_cb)
     # Give the fresh chroot an identity matching the release just installed so

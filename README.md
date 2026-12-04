@@ -22,7 +22,7 @@ install.
 |---|---|---|
 | Arch | `pacman` | Yes |
 | Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes |
-| Fedora | `dnf` + `yum.repos.d` | Yes |
+| Fedora | `dnf` + `yum.repos.d` + `VERSION_ID` | Yes |
 
 ## Download
 
