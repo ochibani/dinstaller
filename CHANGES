@@ -44,6 +44,9 @@ This release contains contributions from (alphabetically by given name):
    the first available distribution is selected automatically. The
    selected distribution, its pretty name and the per-distribution
    desktop-package lists are written to global storage.
+ - The *distribution* module requires Fedora's `VERSION_ID` from
+   `/etc/os-release` and `bootstrap_fedora()` fails fast when it is
+   missing, so dnf is never run with a literal `$releasever`.
  - The *bootstrap* module is new: it installs the base system of the
    selected distribution into the target (pacstrap, debootstrap or
    `dnf --installroot`) from per-distribution package lists, adds
