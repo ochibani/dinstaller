@@ -39,7 +39,7 @@ DistributionPage::DistributionPage( QWidget* parent )
            * releases from bookworm on use the deb822 format under
            * sources.list.d instead, so either location satisfies it. */
           QList< QStringList >{ QStringList{ "/etc/apt/sources.list", "/etc/apt/sources.list.d" } },
-          QStringList{ "VERSION_CODENAME" }, /* aborts bootstrap at main.py:91 if absent */
+          QStringList{ "VERSION_CODENAME" }, /* aborts bootstrap_debian() if absent */
           ":/icons/debian.svg",
           nullptr,
           nullptr,
@@ -49,7 +49,10 @@ DistributionPage::DistributionPage( QWidget* parent )
           "Fedora",
           QStringList{ "dnf" }, /* invoked by bootstrap/main.py */
           QList< QStringList >{ QStringList{ "/etc/yum.repos.d" } }, /* copied by initialize_package_manager */
-          QStringList{},
+          /* bootstrap_fedora() uses VERSION_ID for dnf --releasever and fails fast
+           * when it is missing; without it dnf leaves $releasever literal in the
+           * copied repo URLs, so every mirror 404s. */
+          QStringList{ "VERSION_ID" },
           ":/icons/fedora.svg",
           nullptr,
           nullptr,

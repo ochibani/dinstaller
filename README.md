@@ -22,7 +22,7 @@ install.
 |---|---|---|
 | Arch | `pacman` | Yes |
 | Debian | `debootstrap` + apt sources + `VERSION_CODENAME` | Yes |
-| Fedora | `dnf` + `yum.repos.d` | Yes |
+| Fedora | `dnf` + `yum.repos.d` + `VERSION_ID` | Yes |
 
 > **Note:** Immutable snapshot installs are developed on the `immutable` branch and are
 > **not** available in `main`. Snapshots are controlled by [dsnap](https://github.com/ochibani/dsnap), which deploys, modifies, and rolls back the read-only BTRFS snapshots. To try it out, switch to the branch and build from
