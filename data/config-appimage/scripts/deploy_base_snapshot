@@ -4,6 +4,60 @@ set -e
 # Find btrfs command
 BTRFS=$(command -v btrfs || echo "btrfs")
 
+# Find SELinux helpers. The installer may run on a live system without
+# SELinux userspace, so keep these optional.
+RESTORECON=""
+for candidate in /usr/sbin/restorecon /usr/bin/restorecon /sbin/restorecon /bin/restorecon; do
+    if [ -x "${candidate}" ]; then
+        RESTORECON="${candidate}"
+        break
+    fi
+done
+CHCON=""
+for candidate in /usr/sbin/chcon /usr/bin/chcon /sbin/chcon /bin/chcon; do
+    if [ -x "${candidate}" ]; then
+        CHCON="${candidate}"
+        break
+    fi
+done
+
+# Copy the SELinux label of a mounted source directory onto a directory in
+# the snapshot tree. `cp -a` preserves the labels of the files it copies, but
+# the root inode of a newly-created subvolume has no label; on an enforcing
+# system an unlabeled /etc makes login and other confined services fail
+# because they cannot traverse it.
+set_context() {
+    local source="$1" target="$2"
+    [ -e "${source}" ] && [ -e "${target}" ] || return 0
+    if [ -n "${CHCON}" ]; then
+        "${CHCON}" --reference="${source}" "${target}" 2>/dev/null || true
+    fi
+}
+
+# Set an explicit SELinux type on a path (used for the custom snapshot tree,
+# whose policy type is not available from a mounted reference path).
+set_type() {
+    local target="$1" type="$2"
+    [ -e "${target}" ] || return 0
+    if [ -n "${CHCON}" ]; then
+        "${CHCON}" -t "${type}" "${target}" 2>/dev/null || true
+    fi
+}
+
+# Relabel the mounted source trees first. Files created by the installer (for
+# example /etc/fstab, /etc/kernel/cmdline and the BLS entries) may not have a
+# label when the live environment does not enforce SELinux; copying them would
+# propagate the missing label into the deploy slots. `-x` keeps the relabel
+# from crossing into other filesystems, notably the vfat ESP mounted at
+# /boot/efi.
+if [ -n "${RESTORECON}" ]; then
+    # The root subvolume itself is not a path covered by the trees below.
+    "${RESTORECON}" -F / 2>/dev/null || true
+    "${RESTORECON}" -RFx /etc /var /boot /home /srv 2>/dev/null || \
+        "${RESTORECON}" -RF /etc /var /boot /home /srv 2>/dev/null || \
+        echo "Warning: SELinux relabel of the source trees failed" >&2
+fi
+
 # Create initial snapshot of root
 $BTRFS subvolume snapshot / /.snapshots/rootfs/snapshot-chr0
 
@@ -12,6 +66,15 @@ cp -a --reflink=auto /boot/* /.snapshots/rootfs/snapshot-chr0/boot
 cp -a --reflink=auto /etc/* /.snapshots/rootfs/snapshot-chr0/etc
 rm -rf /.snapshots/rootfs/snapshot-chr0/etc/calamares
 cp -a --reflink=auto /var/* /.snapshots/rootfs/snapshot-chr0/var
+
+# The snapshot was taken from the root subvolume, so its /etc, /var, /boot,
+# /home and /srv entries are the underlying mount points. Label them as the
+# filesystems that are mounted there.
+set_context / /.snapshots/rootfs/snapshot-chr0
+for dir in etc var boot home srv; do
+    set_context "/${dir}" "/.snapshots/rootfs/snapshot-chr0/${dir}"
+done
+set_type /.snapshots/rootfs/snapshot-chr0/.snapshots snapperd_data_t
 
 # Create readonly snapshot
 $BTRFS subvolume snapshot -r /.snapshots/rootfs/snapshot-chr0 /.snapshots/rootfs/snapshot-0
@@ -27,6 +90,11 @@ cp -a --reflink=auto /etc/* /.snapshots/etc/etc-deploy
 rm -rf /.snapshots/etc/etc-deploy/calamares
 cp -a --reflink=auto /var/* /.snapshots/var/var-deploy
 
+# Label the roots of the deploy subvolumes before they are snapshotted.
+set_context /boot /.snapshots/boot/boot-deploy
+set_context /etc /.snapshots/etc/etc-deploy
+set_context /var /.snapshots/var/var-deploy
+
 # Create final readonly snapshots
 $BTRFS subvolume snapshot -r /.snapshots/boot/boot-deploy /.snapshots/boot/boot-0
 $BTRFS subvolume snapshot -r /.snapshots/etc/etc-deploy /.snapshots/etc/etc-0
@@ -34,6 +102,21 @@ $BTRFS subvolume snapshot -r /.snapshots/var/var-deploy /.snapshots/var/var-0
 
 # Create deploy snapshot from base
 $BTRFS subvolume snapshot /.snapshots/rootfs/snapshot-0 /.snapshots/rootfs/snapshot-deploy
+
+# Label the deploy root and the directories that become mount points at boot.
+set_context / /.snapshots/rootfs/snapshot-deploy
+for dir in etc var boot home srv; do
+    set_context "/${dir}" "/.snapshots/rootfs/snapshot-deploy/${dir}"
+done
+set_type /.snapshots/rootfs/snapshot-deploy/.snapshots snapperd_data_t
+
+# The snapshot tree itself is not a normal filesystem root. The policy uses
+# snapperd_data_t for /.snapshots; label its root and the container
+# directories, but leave the subvolume roots above with their real types.
+set_type /.snapshots snapperd_data_t
+for dir in etc boot var rootfs; do
+    set_type "/.snapshots/${dir}" snapperd_data_t
+done
 
 # Clean up temporary snapshot
 $BTRFS subvolume delete /.snapshots/rootfs/snapshot-chr0

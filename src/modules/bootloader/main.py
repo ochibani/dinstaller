@@ -179,8 +179,9 @@ def get_kernel_params(uuid):
             btrfs_root_subvolume = libcalamares.globalstorage.value("btrfsRootSubvolume")
             if btrfs_root_subvolume:
                 #kernel_params.append("rootflags=subvol=" + btrfs_root_subvolume)
-                # For immutable dinstaller
-                kernel_params.append("rootflags=subvol=@.snapshot_linux/rootfs/snapshot-deploy")
+                # For immutable dinstaller. Keep this in sync with the root
+                # mount in fstab-setup and the deployed snapshot layout.
+                kernel_params.append("rootflags=subvol=@.snapshots_linux/rootfs/snapshot-deploy")
 
         # zfs needs to be told the location of the root dataset
         if is_zfs_root(partition):

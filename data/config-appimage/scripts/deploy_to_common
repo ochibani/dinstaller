@@ -51,6 +51,22 @@ cp -a --reflink=auto "${ROOT}"/.snapshots/etc/etc-deploy/* "${ROOT}"/etc/
 mount -t "btrfs" -o "subvol=/@var_linux,compress=zstd,noatime" "${DEVICE}" "${ROOT}"/.snapshots/var/var-deploy
 cp -a --reflink=auto "${ROOT}"/.snapshots/var/var-deploy/* "${ROOT}"/var/
 
+# Label the base root's mount-point directories. `deploy_base_snapshot` fills
+# boot, etc and var only now, so their directory inodes were never covered by
+# the relabel of the mounted source trees. On an SELinux-enforcing system an
+# unlabeled directory at the root of a mounted subvolume makes login and other
+# confined services fail. The deployed subvolumes mounted above are labeled, so
+# use them as the reference.
+CHCON=$(command -v chcon 2>/dev/null || true)
+set_context() {
+    [ -n "${CHCON}" ] || return 0
+    [ -e "$1" ] && [ -e "$2" ] || return 0
+    "${CHCON}" --reference="$1" "$2" 2>/dev/null || true
+}
+set_context "${ROOT}/.snapshots/boot/boot-0" "${ROOT}/boot"
+set_context "${ROOT}/.snapshots/etc/etc-deploy" "${ROOT}/etc"
+set_context "${ROOT}/.snapshots/var/var-deploy" "${ROOT}/var"
+
 # Copy base snapshots into deploy root
 cp -a --reflink=auto "${ROOT}"/.snapshots/boot/boot-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/boot/
 cp -a --reflink=auto "${ROOT}"/.snapshots/etc/etc-0/* "${ROOT}"/.snapshots/rootfs/snapshot-deploy/etc/

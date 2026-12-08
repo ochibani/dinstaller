@@ -52,3 +52,59 @@ for cfg in ${GRUB_CFGS} ${BLS_CONFS}; do
     cat "${cfg}.new" > "${cfg}"
     rm -f "${cfg}.new"
 done
+
+# Keep the kernel command line consistent with the deployed root subvolume.
+#
+# /etc/fstab is authoritative because it is what the running system mounts.
+# The bootloader module writes its own rootflags value (and Fedora's BLS
+# snippets and /etc/kernel/cmdline copy it), so derive the deployed subvolume
+# from fstab and rewrite every copied command line. Without this a fix to the
+# bootloader default could still be overridden by a stale BLS entry.
+ROOT_SUBVOL=$(awk '$2 == "/" {
+    for (i = 1; i <= NF; i++) {
+        v = $i
+        if (v ~ /^subvol=/) {
+            sub(/^subvol=\/?/, "", v)
+            sub(/,.*/, "", v)
+            print v
+            exit
+        }
+    }
+}' /etc/fstab)
+
+set_rootflags() {
+    local file="$1"
+    [ -f "${file}" ] || return 0
+    if grep -q 'rootflags=subvol=' "${file}"; then
+        sed -i 's|rootflags=subvol=[^[:space:]"]*|rootflags=subvol='"${ROOT_SUBVOL}"'|g' "${file}"
+    fi
+}
+
+if [ -n "${ROOT_SUBVOL}" ]; then
+    # Fedora / systemd-boot keeps the command line in /etc/kernel/cmdline and
+    # in one BLS snippet per kernel.
+    if [ -f /etc/kernel/cmdline ]; then
+        if grep -q 'rootflags=subvol=' /etc/kernel/cmdline; then
+            set_rootflags /etc/kernel/cmdline
+        else
+            sed -i "s|\$| rootflags=subvol=${ROOT_SUBVOL}|" /etc/kernel/cmdline
+        fi
+    fi
+
+    # Arch and Debian regenerate grub.cfg from /etc/default/grub whenever the
+    # kernel or GRUB is updated, so keep any rootflags there in sync too.
+    set_rootflags /etc/default/grub
+
+    for cfg in ${BLS_CONFS}; do
+        if grep -q '^[[:space:]]*options .*rootflags=subvol=' "${cfg}"; then
+            set_rootflags "${cfg}"
+        elif grep -q '^[[:space:]]*options ' "${cfg}"; then
+            sed -i "s|^\([[:space:]]*options .*\)$|\1 rootflags=subvol=${ROOT_SUBVOL}|" "${cfg}"
+        fi
+    done
+
+    # Arch and Debian embed the command line in grub.cfg instead.
+    for cfg in ${GRUB_CFGS}; do
+        set_rootflags "${cfg}"
+    done
+fi
