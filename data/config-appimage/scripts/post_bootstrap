@@ -27,8 +27,13 @@ case "${DISTRO}:${DISTRO_LIKE:-}" in
     *fedora* | *rhel*) IS_FEDORA=true ;;
 esac
 
-# Add boot backup directory
-mkdir -p /boot/grub/BAK
+# Add boot backup directory under the distro's actual GRUB directory. An empty
+# /boot/grub must not shadow Fedora's /boot/grub2 when dsnap looks for grub.cfg.
+if [ "${IS_FEDORA}" = "true" ] || [ -d /boot/grub2 ]; then
+    mkdir -p /boot/grub2/BAK
+else
+    mkdir -p /boot/grub/BAK
+fi
 
 # Create AUR User (Arch only, the AUR is an Arch concept)
 if [ "${IS_ARCH}" = "true" ]; then
