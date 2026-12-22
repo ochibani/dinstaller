@@ -35,6 +35,13 @@ This release contains contributions from (alphabetically by given name):
    is known.
  - The internet check on the *welcome* page is a non-blocking
    requirement again.
+ - Fedora installs keep the target's own `os-release` identity instead of
+   copying the live image's Dinstaller branding, so Fedora-specific
+   post-install steps run correctly.
+ - Fedora targets are fully relabeled with the target's SELinux policy
+   before snapshots are created, without relying on host SELinux tools,
+   and boot with the deployed snapshot as `rootflags` so enforcing SELinux
+   can load its policy and start normally.
 
 ## Modules ##
  - The *distribution* module is new: a page with one tile per
