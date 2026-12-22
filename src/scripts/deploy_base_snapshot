@@ -4,8 +4,9 @@ set -e
 # Find btrfs command
 BTRFS=$(command -v btrfs || echo "btrfs")
 
-# Find SELinux helpers. The installer may run on a live system without
-# SELinux userspace, so keep these optional.
+# Find SELinux helpers. This script runs in the target chroot, so these come
+# from the installed system's SELinux userspace and policy. They are optional
+# for distributions that do not use SELinux.
 RESTORECON=""
 for candidate in /usr/sbin/restorecon /usr/bin/restorecon /sbin/restorecon /bin/restorecon; do
     if [ -x "${candidate}" ]; then
@@ -21,6 +22,26 @@ for candidate in /usr/sbin/chcon /usr/bin/chcon /sbin/chcon /bin/chcon; do
     fi
 done
 
+# If the target is configured to use SELinux, a missing relabel step produces
+# an unlabeled and unbootable system. Fail loudly instead of skipping it.
+SELINUX_RELABEL_REQUIRED=false
+SELINUX_MODE=$(sed -n 's/^[[:space:]]*SELINUX=[[:space:]]*//p' /etc/selinux/config 2>/dev/null | head -n1 | tr -d '[:space:]"')
+case "${SELINUX_MODE}" in
+    enforcing|permissive) SELINUX_RELABEL_REQUIRED=true ;;
+esac
+if [ "${SELINUX_RELABEL_REQUIRED}" = true ] && { [ -z "${RESTORECON}" ] || [ -z "${CHCON}" ]; }; then
+    echo "Error: SELinux is configured (${SELINUX_MODE}) but the target lacks restorecon/chcon; cannot label the installed system" >&2
+    exit 1
+fi
+
+label_failed() {
+    if [ "${SELINUX_RELABEL_REQUIRED}" = true ]; then
+        echo "Error: $1" >&2
+        exit 1
+    fi
+    echo "Warning: $1" >&2
+}
+
 # Copy the SELinux label of a mounted source directory onto a directory in
 # the snapshot tree. `cp -a` preserves the labels of the files it copies, but
 # the root inode of a newly-created subvolume has no label; on an enforcing
@@ -30,7 +51,8 @@ set_context() {
     local source="$1" target="$2"
     [ -e "${source}" ] && [ -e "${target}" ] || return 0
     if [ -n "${CHCON}" ]; then
-        "${CHCON}" --reference="${source}" "${target}" 2>/dev/null || true
+        "${CHCON}" --reference="${source}" "${target}" 2>/dev/null || \
+            label_failed "failed to label ${target}"
     fi
 }
 
@@ -40,22 +62,27 @@ set_type() {
     local target="$1" type="$2"
     [ -e "${target}" ] || return 0
     if [ -n "${CHCON}" ]; then
-        "${CHCON}" -t "${type}" "${target}" 2>/dev/null || true
+        "${CHCON}" -t "${type}" "${target}" 2>/dev/null || \
+            label_failed "failed to label ${target} as ${type}"
     fi
 }
 
 # Relabel the mounted source trees first. Files created by the installer (for
 # example /etc/fstab, /etc/kernel/cmdline and the BLS entries) may not have a
 # label when the live environment does not enforce SELinux; copying them would
-# propagate the missing label into the deploy slots. `-x` keeps the relabel
-# from crossing into other filesystems, notably the vfat ESP mounted at
+# propagate the missing label into the deploy slots. `-x` keeps each relabel
+# from crossing into other mounts, notably the subvolumes and the vfat ESP at
 # /boot/efi.
 if [ -n "${RESTORECON}" ]; then
-    # The root subvolume itself is not a path covered by the trees below.
-    "${RESTORECON}" -F / 2>/dev/null || true
-    "${RESTORECON}" -RFx /etc /var /boot /home /srv 2>/dev/null || \
-        "${RESTORECON}" -RF /etc /var /boot /home /srv 2>/dev/null || \
-        echo "Warning: SELinux relabel of the source trees failed" >&2
+    if ! "${RESTORECON}" -RFx /; then
+        label_failed "SELinux relabel of / failed"
+    fi
+    for dir in etc var boot home srv; do
+        [ -d "/${dir}" ] || continue
+        if ! "${RESTORECON}" -RFx "/${dir}"; then
+            label_failed "SELinux relabel of /${dir} failed"
+        fi
+    done
 fi
 
 # Create initial snapshot of root

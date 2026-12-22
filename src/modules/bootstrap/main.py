@@ -144,15 +144,11 @@ def bootstrap_fedora(root_mount_point, packages):
     dnf_command += ["--releasever=" + releasever]
     dnf_command += ["-y", "install"] + packages
     run_in_host(dnf_command, line_cb)
-    # Give the fresh chroot an identity matching the release just installed so
-    # later chrooted dnf and systemd steps have a usable os-release as well.
-    try:
-        if os.path.exists("/etc/os-release"):
-            dest = os.path.join(root_mount_point, "etc", "os-release")
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.copy2("/etc/os-release", dest)
-    except OSError as e:
-        libcalamares.utils.warning("Failed to seed os-release: " + str(e))
+    # Do not copy the live system's /etc/os-release into the target: the live
+    # image is Dinstaller-branded (ID=dinstaller), while Fedora's fedora-release
+    # package already installed the correct /usr/lib/os-release that /etc/os-release
+    # points to. Copying the live file through that symlink would overwrite the
+    # installed Fedora identity.
 
 
 def run():
