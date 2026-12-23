@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Relabel paths using the target's SELinux file_contexts.
+
+restorecon/setfiles silently do nothing when SELinux is not enabled in the
+running kernel, which is the case when installing Fedora from the non-SELinux
+live image. Use libselinux's selabel lookup and set security.selinux directly
+so the installed system still receives the labels required by its policy.
+"""
+import ctypes
+import errno
+import os
+import sys
+
+lib = ctypes.CDLL("libselinux.so.1", use_errno=True)
+lib.selabel_open.restype = ctypes.c_void_p
+lib.selabel_open.argtypes = [ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+lib.selabel_lookup.restype = ctypes.c_int
+lib.selabel_lookup.argtypes = [
+    ctypes.c_void_p,
+    ctypes.POINTER(ctypes.c_char_p),
+    ctypes.c_char_p,
+    ctypes.c_int,
+]
+lib.selabel_close.restype = None
+lib.selabel_close.argtypes = [ctypes.c_void_p]
+libc = ctypes.CDLL(None)
+libc.free.argtypes = [ctypes.c_void_p]
+
+XATTR = b"security.selinux"
+hnd = lib.selabel_open(0, None, 0)
+if not hnd:
+    raise SystemExit("selabel_open failed: %s" % os.strerror(ctypes.get_errno()))
+
+
+def lookup(path, mode):
+    con = ctypes.c_char_p()
+    rc = lib.selabel_lookup(hnd, ctypes.byref(con), os.fsencode(path), mode)
+    if rc != 0:
+        err = ctypes.get_errno()
+        if err == errno.ENOENT:
+            return None
+        raise OSError(err, os.strerror(err), path)
+    try:
+        return con.value.decode("utf-8", "surrogateescape")
+    finally:
+        libc.free(ctypes.cast(con, ctypes.c_void_p))
+
+
+def relabel(root):
+    stack = [root]
+    changed = 0
+    while stack:
+        path = stack.pop()
+        st = os.lstat(path)
+        context = lookup(path, st.st_mode)
+        if context and context != "<<none>>":
+            value = context.encode() + b"\0"
+            try:
+                old = os.getxattr(path, XATTR, follow_symlinks=False)
+            except OSError:
+                old = None
+            if old != value:
+                os.setxattr(path, XATTR, value, follow_symlinks=False)
+                changed += 1
+        if os.path.isdir(path) and not os.path.islink(path):
+            with os.scandir(path) as it:
+                for entry in it:
+                    if entry.is_dir(follow_symlinks=False):
+                        # Do not cross into other mounts or subvolumes.
+                        if os.path.ismount(entry.path):
+                            continue
+                    stack.append(entry.path)
+    return changed
+
+
+if __name__ == "__main__":
+    try:
+        for target in sys.argv[1:]:
+            count = relabel(target)
+            print("Relabeled %d entries under %s" % (count, target))
+    except OSError as e:
+        raise SystemExit("SELinux relabel failed: %s" % e)
+    finally:
+        lib.selabel_close(hnd)

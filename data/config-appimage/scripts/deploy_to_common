@@ -11,13 +11,24 @@ for candidate in /usr/sbin/restorecon /usr/bin/restorecon /sbin/restorecon /bin/
         break
     fi
 done
+TARGET_PYTHON=""
+for candidate in /usr/bin/python3 /usr/local/bin/python3 /bin/python3; do
+    if [ -x "${ROOT}${candidate}" ]; then
+        TARGET_PYTHON="${candidate}"
+        break
+    fi
+done
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SELINUX_RELABEL_HELPER="${SCRIPT_DIR}/selinux-relabel"
 SELINUX_RELABEL_REQUIRED=false
 SELINUX_MODE=$(sed -n 's/^[[:space:]]*SELINUX=[[:space:]]*//p' "${ROOT}/etc/selinux/config" 2>/dev/null | head -n1 | tr -d '[:space:]"')
 case "${SELINUX_MODE}" in
     enforcing|permissive) SELINUX_RELABEL_REQUIRED=true ;;
 esac
-if [ "${SELINUX_RELABEL_REQUIRED}" = true ] && [ -z "${TARGET_RESTORECON}" ]; then
-    echo "Error: SELinux is configured (${SELINUX_MODE}) but the target lacks restorecon; cannot label the installed system" >&2
+if [ "${SELINUX_RELABEL_REQUIRED}" = true ] && \
+   { [ -z "${TARGET_PYTHON}" ] || [ ! -r "${SELINUX_RELABEL_HELPER}" ]; } && \
+   [ -z "${TARGET_RESTORECON}" ]; then
+    echo "Error: SELinux is configured (${SELINUX_MODE}) but the target lacks python3/libselinux or restorecon; cannot label the installed system" >&2
     exit 1
 fi
 
@@ -75,14 +86,18 @@ cp -a --reflink=auto "${ROOT}"/.snapshots/var/var-deploy/* "${ROOT}"/var/
 # the relabel of the mounted source trees. On an SELinux-enforcing system an
 # unlabeled directory at the root of a mounted subvolume makes login and other
 # confined services fail. This script runs on the live host, so chroot into the
-# target and use its restorecon instead of relying on host SELinux tools.
-if [ -n "${TARGET_RESTORECON}" ]; then
-    if ! chroot "${ROOT}" "${TARGET_RESTORECON}" -F /boot /etc /var; then
-        if [ "${SELINUX_RELABEL_REQUIRED}" = true ]; then
+# target and use the target's own policy from the live system scripts.
+if [ "${SELINUX_RELABEL_REQUIRED}" = true ]; then
+    if [ -n "${TARGET_PYTHON}" ] && [ -r "${SELINUX_RELABEL_HELPER}" ]; then
+        if ! chroot "${ROOT}" "${TARGET_PYTHON}" - /boot /etc /var < "${SELINUX_RELABEL_HELPER}"; then
             echo "Error: failed to relabel target mount-point directories" >&2
             exit 1
         fi
-        echo "Warning: failed to relabel target mount-point directories" >&2
+    elif [ -n "${TARGET_RESTORECON}" ]; then
+        if ! chroot "${ROOT}" "${TARGET_RESTORECON}" -F /boot /etc /var; then
+            echo "Error: failed to relabel target mount-point directories" >&2
+            exit 1
+        fi
     fi
 fi
 

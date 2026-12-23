@@ -21,6 +21,15 @@ for candidate in /usr/sbin/chcon /usr/bin/chcon /sbin/chcon /bin/chcon; do
         break
     fi
 done
+PYTHON=""
+for candidate in /usr/bin/python3 /usr/local/bin/python3 /bin/python3; do
+    if [ -x "${candidate}" ]; then
+        PYTHON="${candidate}"
+        break
+    fi
+done
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SELINUX_RELABEL_HELPER="${SCRIPT_DIR}/selinux-relabel"
 
 # If the target is configured to use SELinux, a missing relabel step produces
 # an unlabeled and unbootable system. Fail loudly instead of skipping it.
@@ -29,10 +38,26 @@ SELINUX_MODE=$(sed -n 's/^[[:space:]]*SELINUX=[[:space:]]*//p' /etc/selinux/conf
 case "${SELINUX_MODE}" in
     enforcing|permissive) SELINUX_RELABEL_REQUIRED=true ;;
 esac
-if [ "${SELINUX_RELABEL_REQUIRED}" = true ] && { [ -z "${RESTORECON}" ] || [ -z "${CHCON}" ]; }; then
-    echo "Error: SELinux is configured (${SELINUX_MODE}) but the target lacks restorecon/chcon; cannot label the installed system" >&2
+if [ "${SELINUX_RELABEL_REQUIRED}" = true ] && [ -z "${CHCON}" ]; then
+    echo "Error: SELinux is configured (${SELINUX_MODE}) but the target lacks chcon; cannot label the installed system" >&2
     exit 1
 fi
+if [ "${SELINUX_RELABEL_REQUIRED}" = true ] && \
+   { [ -z "${PYTHON}" ] || [ ! -r "${SELINUX_RELABEL_HELPER}" ]; } && \
+   [ -z "${RESTORECON}" ]; then
+    echo "Error: SELinux is configured (${SELINUX_MODE}) but the target lacks python3/libselinux or restorecon; cannot label the installed system" >&2
+    exit 1
+fi
+
+relabel_tree() {
+    if [ -n "${PYTHON}" ] && [ -r "${SELINUX_RELABEL_HELPER}" ]; then
+        "${PYTHON}" "${SELINUX_RELABEL_HELPER}" "$@"
+    elif [ -n "${RESTORECON}" ]; then
+        "${RESTORECON}" -RFx "$@"
+    else
+        return 1
+    fi
+}
 
 label_failed() {
     if [ "${SELINUX_RELABEL_REQUIRED}" = true ]; then
@@ -51,18 +76,20 @@ set_context() {
     local source="$1" target="$2"
     [ -e "${source}" ] && [ -e "${target}" ] || return 0
     if [ -n "${CHCON}" ]; then
-        "${CHCON}" --reference="${source}" "${target}" 2>/dev/null || \
+        "${CHCON}" --reference="${source}" "${target}" || \
             label_failed "failed to label ${target}"
     fi
 }
 
 # Set an explicit SELinux type on a path (used for the custom snapshot tree,
-# whose policy type is not available from a mounted reference path).
+# whose policy type is not available from a mounted reference path). Use a
+# full context because chcon cannot apply a partial context to an unlabeled
+# directory, such as the root of a newly created subvolume.
 set_type() {
     local target="$1" type="$2"
     [ -e "${target}" ] || return 0
     if [ -n "${CHCON}" ]; then
-        "${CHCON}" -t "${type}" "${target}" 2>/dev/null || \
+        "${CHCON}" "system_u:object_r:${type}:s0" "${target}" || \
             label_failed "failed to label ${target} as ${type}"
     fi
 }
@@ -70,16 +97,16 @@ set_type() {
 # Relabel the mounted source trees first. Files created by the installer (for
 # example /etc/fstab, /etc/kernel/cmdline and the BLS entries) may not have a
 # label when the live environment does not enforce SELinux; copying them would
-# propagate the missing label into the deploy slots. `-x` keeps each relabel
-# from crossing into other mounts, notably the subvolumes and the vfat ESP at
-# /boot/efi.
-if [ -n "${RESTORECON}" ]; then
-    if ! "${RESTORECON}" -RFx /; then
+# propagate the missing label into the deploy slots. restorecon/setfiles are a
+# no-op when the running kernel has SELinux disabled, so use the target policy
+# directly through selinux-relabel (falling back to restorecon if needed).
+if [ "${SELINUX_RELABEL_REQUIRED}" = true ]; then
+    if ! relabel_tree /; then
         label_failed "SELinux relabel of / failed"
     fi
     for dir in etc var boot home srv; do
         [ -d "/${dir}" ] || continue
-        if ! "${RESTORECON}" -RFx "/${dir}"; then
+        if ! relabel_tree "/${dir}"; then
             label_failed "SELinux relabel of /${dir} failed"
         fi
     done
