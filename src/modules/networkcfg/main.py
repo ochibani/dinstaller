@@ -178,7 +178,8 @@ network:
                 )
 
         try:
-            shutil.copy(source_resolv, target_resolv, follow_symlinks=False)
+            # Copy resolved contents, not a dangling symlink into /run/systemd/resolve.
+            shutil.copy(source_resolv, target_resolv, follow_symlinks=True)
         except Exception as err:
             libcalamares.utils.debug(
                 "Can't copy resolv.conf from {}: {}".format(source_resolv, err)

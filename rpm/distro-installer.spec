@@ -85,10 +85,10 @@ install -dm0755 %{buildroot}%{_sysconfdir}/calamares/images
 
 cp -f settings.conf %{buildroot}%{_datadir}/calamares/settings.conf
 cp -f src/modules/*/*.conf %{buildroot}%{_sysconfdir}/calamares/modules/
-cp -rf src/scripts/. %{buildroot}%{_sysconfdir}/calamares/scripts/
+cp -af src/scripts/. %{buildroot}%{_sysconfdir}/calamares/scripts/
 chmod 755 %{buildroot}%{_sysconfdir}/calamares/scripts/*
 chmod 644 %{buildroot}%{_sysconfdir}/calamares/scripts/90-mkinitcpio-install.hook
-cp -rf src/images/. %{buildroot}%{_sysconfdir}/calamares/images/
+cp -af src/images/. %{buildroot}%{_sysconfdir}/calamares/images/
 
 %files
 %license LICENSES/GPL-3.0-or-later.txt

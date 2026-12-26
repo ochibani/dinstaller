@@ -46,7 +46,7 @@ override_dh_install:
 
 	cp $(CURDIR)/settings.conf		$(DESTDIR)/usr/share/calamares/settings.conf
 	cp $(CURDIR)/src/modules/*/*.conf	$(DESTDIR)/etc/calamares/modules/
-	cp -rf $(CURDIR)/src/scripts/.		$(DESTDIR)/etc/calamares/scripts/
+	cp -af $(CURDIR)/src/scripts/.		$(DESTDIR)/etc/calamares/scripts/
 	chmod 755	$(DESTDIR)/etc/calamares/scripts/*
 	chmod 644	$(DESTDIR)/etc/calamares/scripts/90-mkinitcpio-install.hook
-	cp -rf $(CURDIR)/src/images/.		$(DESTDIR)/etc/calamares/images/
+	cp -af $(CURDIR)/src/images/.		$(DESTDIR)/etc/calamares/images/
