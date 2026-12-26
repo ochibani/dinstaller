@@ -13,6 +13,7 @@
 #   Calamares is Free Software: see the License-Identifier above.
 #
 
+import shutil
 import tempfile
 import subprocess
 import os
@@ -250,13 +251,14 @@ def mount_partition(root_mount_point, partition, partitions, mount_options, moun
 
     os.makedirs(mount_point, exist_ok=True)
 
-    try:
-        subprocess.call(['chcon', '--reference=' + raw_mount_point, mount_point])
-    except FileNotFoundError as e:
-        libcalamares.utils.warning(str(e))
-    except OSError:
-        libcalamares.utils.error("Cannot run 'chcon' normally.")
-        raise
+    if shutil.which("chcon"):
+        try:
+            subprocess.call(['chcon', '--reference=' + raw_mount_point, mount_point])
+        except FileNotFoundError as e:
+            libcalamares.utils.warning(str(e))
+        except OSError:
+            libcalamares.utils.error("Cannot run 'chcon' normally.")
+            raise
 
     fstype = partition.get("fs", "").lower()
     if fstype == "unformatted":
