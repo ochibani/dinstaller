@@ -151,12 +151,22 @@ def run():
         libcalamares.utils.debug("Restored backup {!s} -> {!s}"
             .format(target_locale_gen_bak, target_locale_gen))
 
-    # run locale-gen if detected; this *will* cause an exception
-    # if the live system has locale.gen, but the target does not:
-    # in that case, fix your installation filesystem.
-    if os.path.exists('/etc/locale.gen'):
+    # Only rewrite /etc/locale.gen and run locale-gen when the target actually
+    # uses it. Distros such as Fedora provide compiled locales through
+    # glibc-langpack-* and do not ship locale-gen; checking the live host's
+    # /etc/locale.gen caused a chroot locale-gen failure there.
+    if os.path.exists(target_locale_gen):
         rewrite_locale_gen(target_locale_gen, target_locale_gen, locale_conf)
-        libcalamares.utils.target_env_call(['locale-gen'])
+        locale_gen_bin = None
+        for candidate in ("/usr/bin/locale-gen", "/usr/sbin/locale-gen",
+                          "/bin/locale-gen", "/sbin/locale-gen"):
+            if os.path.exists(install_path + candidate):
+                locale_gen_bin = candidate
+                break
+        if locale_gen_bin:
+            libcalamares.utils.target_env_call([locale_gen_bin])
+        else:
+            libcalamares.utils.debug('locale-gen not found in target; skipping locale generation')
         libcalamares.utils.debug('{!s} done'.format(target_locale_gen))
 
     # write /etc/locale.conf
