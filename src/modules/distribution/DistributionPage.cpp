@@ -48,7 +48,7 @@ DistributionPage::DistributionPage( QWidget* parent )
         { "fedora",
           "Fedora",
           QStringList{ "dnf" }, /* invoked by bootstrap/main.py */
-          QList< QStringList >{ QStringList{ "/etc/yum.repos.d" } }, /* copied by initialize_package_manager */
+          QList< QStringList >{ QStringList{ "/etc/yum.repos.d" } }, /* used by host dnf during bootstrap */
           /* bootstrap_fedora() uses VERSION_ID for dnf --releasever and fails fast
            * when it is missing; without it dnf leaves $releasever literal in the
            * copied repo URLs, so every mirror 404s. */
