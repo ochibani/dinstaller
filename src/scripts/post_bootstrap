@@ -140,7 +140,7 @@ elif [ "${IS_FEDORA}" = "true" ]; then
     # distro-snapper is only in the Copr repo, not the official Fedora repos.
     env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONSTARTUP \
         dnf --assumeyes copr enable ochibani/distro-snapper
-    dnf install -y distro-snapper
+    dnf install -y distro-snapper distro-snapper-profiles
 fi
 
 # Get the explicitly installed packages (excluding dependencies) per distro:
