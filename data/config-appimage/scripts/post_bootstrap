@@ -95,7 +95,7 @@ Server = https://download.opensuse.org/repositories/home:/distro-snapper/Arch/x8
 EOF
     fi
     pacman -Sy --noconfirm
-    pacman -S --noconfirm python-anytree
+    pacman -S --noconfirm python-anytree distro-snapper-profiles
     # download.opensuse.org redirects to mirrors that can serve a package
     # older than the OBS signature. Install from the OBS API origin so
     # pacman downloads the matching .sig and verifies the correct package.
@@ -134,13 +134,13 @@ EOF
     fi
     curl -fsSL --retry 3 -o /tmp/distro-snapper.deb \
         "https://api.opensuse.org/public/build/home:distro-snapper/Debian_13/x86_64/distro-snapper/${debfile}"
-    apt install -y --no-install-recommends /tmp/distro-snapper.deb
+    apt install -y --no-install-recommends /tmp/distro-snapper.deb distro-snapper-profiles
     rm -f /tmp/distro-snapper.deb
 elif [ "${IS_FEDORA}" = "true" ]; then
     # distro-snapper is only in the Copr repo, not the official Fedora repos.
     env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PYTHONSTARTUP \
         dnf --assumeyes copr enable ochibani/distro-snapper
-    dnf install -y distro-snapper
+    dnf install -y distro-snapper distro-snapper-profiles
 fi
 
 # Get the explicitly installed packages (excluding dependencies) per distro:
