@@ -135,6 +135,10 @@ Calamares::Utils::Runner::run()
             env.remove( "TEMPDIR" );
             env.remove( "TMP" );
             env.remove( "TMPDIR" );
+            // chroot(8) resolves target commands through PATH from the
+            // environment. The AppImage/live environment may omit /usr/sbin,
+            // where tools such as groupadd and usermod live on Debian/Fedora.
+            env.insert( "PATH", QStringLiteral( "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" ) );
         }
         // An AppImage sets PYTHONHOME / PYTHONPATH for its own embedded
         // interpreter; do not leak those into child processes, particularly
