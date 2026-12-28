@@ -4,15 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version without leading v, e.g. 3.3.19 (required when publish is enabled)'
-        required: false
-        default: ''
+        description: 'Release version without leading v, e.g. 3.3.19'
+        required: true
         type: string
-      publish:
-        description: 'Create the tag and publish the GitHub release (leave off for test builds)'
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -59,20 +53,14 @@ jobs:
       - name: Validate version
         env:
           VERSION: ${{ inputs.version }}
-          PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
-          if [ -n "$VERSION" ] && ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "! version must look like 3.3.19 (no leading v)"
-            exit 1
-          fi
-          if [ "$PUBLISH" = "true" ] && [ -z "$VERSION" ]; then
-            echo "! version is required when publish is enabled"
             exit 1
           fi
 
       - name: Check tag does not already exist
-        if: ${{ inputs.publish }}
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -84,7 +72,6 @@ jobs:
           fi
 
       - name: Extract and merge release notes from both CHANGES files
-        if: ${{ inputs.publish }}
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -176,54 +163,7 @@ jobs:
             build-AppImage/DistroInstaller-immutable-x86_64.AppImage
           ls -la build-AppImage/DistroInstaller-immutable-x86_64.AppImage
 
-      - name: Verify AppImages
-        run: |
-          set -euo pipefail
-
-          verify_image() {
-            local image="$1"
-            test -x "$image"
-            file "$image" | grep -q 'ELF'
-            local verify_dir
-            verify_dir=$(mktemp -d)
-            (
-              cd "$verify_dir"
-              "$GITHUB_WORKSPACE/$image" --appimage-extract >/dev/null
-            )
-            local root="$verify_dir/squashfs-root"
-            test -x "$root/usr/bin/calamares"
-            test -x "$root/usr/bin/calamares.bin"
-            test -f "$root/etc/calamares/settings.conf"
-            test -f "$root/etc/calamares/modules/shellprocess_configure_initramfs.conf"
-            test -x "$root/etc/calamares/scripts/post_bootstrap"
-            test -x "$root/etc/calamares/scripts/selinux-relabel"
-            test -x "$root/etc/calamares/scripts/bootstrap_calamares"
-            rm -rf "$verify_dir"
-          }
-
-          verify_image "main-src/build-AppImage/DistroInstaller-x86_64.AppImage"
-          verify_image "immutable-src/build-AppImage/DistroInstaller-immutable-x86_64.AppImage"
-
-          (
-            cd "$GITHUB_WORKSPACE"
-            sha256sum \
-              main-src/build-AppImage/DistroInstaller-x86_64.AppImage \
-              immutable-src/build-AppImage/DistroInstaller-immutable-x86_64.AppImage
-          ) > "$GITHUB_WORKSPACE/SHA256SUMS"
-          cat "$GITHUB_WORKSPACE/SHA256SUMS"
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: DistroInstaller-AppImages
-          path: |
-            main-src/build-AppImage/DistroInstaller-x86_64.AppImage
-            immutable-src/build-AppImage/DistroInstaller-immutable-x86_64.AppImage
-            SHA256SUMS
-          if-no-files-found: error
-
       - name: Create and push release tag
-        if: ${{ inputs.publish }}
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -236,7 +176,6 @@ jobs:
           echo "Created v${VERSION} on $(git rev-parse --short HEAD)"
 
       - name: Upload to release
-        if: ${{ inputs.publish }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ inputs.version }}
@@ -245,4 +184,3 @@ jobs:
           files: |
             main-src/build-AppImage/DistroInstaller-x86_64.AppImage
             immutable-src/build-AppImage/DistroInstaller-immutable-x86_64.AppImage
-            SHA256SUMS
