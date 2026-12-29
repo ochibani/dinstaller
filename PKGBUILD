@@ -1,4 +1,5 @@
-# Maintainer: Chibani <11yzyv86j@relay.firefox.com>
+# Maintainer:
+# Contributor:
 
 _pkgname="dinstaller"
 pkgname="$_pkgname-git"
