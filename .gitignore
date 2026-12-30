@@ -5,3 +5,7 @@ build-AppImage/
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Generated translation artifacts
+*.mo
+*.qm
